@@ -124,21 +124,24 @@
         ]
       }
     </script>
-    <script type="module" crossorigin src="/tms-official-web-preview/assets/index-BWGKOkW2.js"></script>
-    <link rel="modulepreload" crossorigin href="/tms-official-web-preview/assets/client-CG7M8TvS.js">
-    <link rel="modulepreload" crossorigin href="/tms-official-web-preview/assets/FleetImpact-DzR-t73u.js">
-    <link rel="stylesheet" crossorigin href="/tms-official-web-preview/assets/FleetImpact-Cs0p4Fbi.css">
+    <script type="module" crossorigin src="/tms-official-web-preview/assets/index-LC6lX5w8.js"></script>
+    <link rel="modulepreload" crossorigin href="/tms-official-web-preview/assets/client-BPLEaVck.js">
+    <link rel="modulepreload" crossorigin href="/tms-official-web-preview/assets/FleetImpact-B2VhLekp.js">
+    <link rel="modulepreload" crossorigin href="/tms-official-web-preview/assets/check-CbZPWvHN.js">
+    <link rel="stylesheet" crossorigin href="/tms-official-web-preview/assets/FleetImpact-WoxZLjdD.css">
     <link rel="stylesheet" crossorigin href="/tms-official-web-preview/assets/index-BU_go55w.css">
     <meta name="robots" content="noindex,nofollow">
   </head>
   <body>
     <div id="root"></div>
-    <script data-base="/tms-official-web-preview/">(function warmOpeningFilm(base, sources, create, saveData) {
+    <script data-base="/tms-official-web-preview/">(function warmOpeningFilm(base, sources, create, saveData, getUrl) {
   const path2 = location.pathname;
   if (path2 !== base && path2 !== base + "index.html") return;
   const start = () => {
     if (window.senditgoOpeningFilm !== void 0 || location.hash || document.hidden || scrollY > 0 || matchMedia("(prefers-reduced-motion: reduce)").matches || saveData()) return;
-    const video = document.querySelector("video[data-opening-film]") ?? create(base, sources);
+    const video = document.querySelector("video[data-opening-film]") ?? create();
+    const url = getUrl(base, sources);
+    if (url && video.getAttribute("src") !== url) video.src = url;
     video.preload = "auto";
     window.senditgoOpeningFilm = video;
     if (video.isConnected && video.getBoundingClientRect().bottom > 0) {
@@ -157,7 +160,7 @@
     sheet.addEventListener("load", start, { once: true });
     sheet.addEventListener("error", start, { once: true });
   } else start();
-})(document.currentScript.dataset.base,[{"media":"(max-width: 600px) and (max-aspect-ratio: 3/4)","file":"videos/broll/broll-hero-melbourne-dusk-portrait.mp4"},{"file":"videos/broll/broll-hero-melbourne-dusk.mp4?v=native2"}],function createFilmPlayer(base, sources) {
+})(document.currentScript.dataset.base,[{"media":"(max-width: 600px) and (max-aspect-ratio: 3/4)","file":"videos/broll/broll-hero-melbourne-dusk-portrait.mp4"},{"file":"videos/broll/broll-hero-melbourne-dusk.mp4?v=native2"}],function createFilmPlayer() {
   const video = document.createElement("video");
   video.preload = "none";
   video.defaultMuted = true;
@@ -166,16 +169,12 @@
   video.loop = true;
   video.setAttribute("aria-hidden", "true");
   video.setAttribute("data-page-video", "");
-  for (const { file, media } of sources) {
-    const source = document.createElement("source");
-    source.type = "video/mp4";
-    if (media) source.media = media;
-    source.src = base + file;
-    video.appendChild(source);
-  }
   return video;
 },function saveFilmData() {
   return Boolean(navigator.connection?.saveData);
+},function pageFilmUrl(base, sources) {
+  const source = sources.find((item) => !item.media || matchMedia(item.media).matches);
+  return source ? base + source.file : void 0;
 });</script>
   </body>
 </html>

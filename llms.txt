@@ -1,26 +1,18 @@
 # SenditGo
 
-> SenditGo is intelligent transport management for local and last-mile
-> fleets, launching 2027. SenditGo’s AI, SAM, weighs thousands of combinations across
-> every stop, window and driver, then hands back a dispatch-ready plan in seconds.
-> Early access is open now.
-
-Set the outcome. Fleet-wide intelligence handles the rest. Every driver, route and
-delivery stays live in one clear view.
+> SenditGo brings route planning, dispatch, live tracking and proof of delivery together for local and last-mile fleets. Launching 2027. Get early access.
 
 ## Product
-- [Home / overview](https://www.senditgo.com/): What SenditGo is — intelligent transport management, launching 2027, with routing, proof of delivery, total fleet oversight, an operations deck and live tracking in one connected system.
-- [Get early access](https://www.senditgo.com/contact): Contact SenditGo about early access.
-- [Driver app](https://www.senditgo.com/install): Install the SenditGo driver app for iOS or Android.
 
-## Company & policies
-- [Contact](https://www.senditgo.com/contact): Contact SenditGo — book a product demo, ask about plans and pricing, integrations, or finding the right solution.
-- [Data safety](https://www.senditgo.com/data-safety): How SenditGo handles operational and location data.
+- [SenditGo overview](https://www.senditgo.com/): Routing Engine, Proof of Delivery, Total fleet oversight, Operations Deck and Live Tracking.
+- [About SenditGo](https://www.senditgo.com/company): Build runs, assign orders and review the day in Order Management. Drivers follow their run and record delivery details.
+- [Meet SAM, your planning engine](https://www.senditgo.com/company#sam): SAM stands for Smart Adaptive Model. It brings your delivery requirements and available vehicles together to help you build a workable route plan.
+- [SenditGo driver app](https://www.senditgo.com/install): Driver app information for iOS and Android.
+- [Contact SenditGo](https://www.senditgo.com/contact): Get early access or ask about a demo, pricing or integrations.
+
+## Privacy and data
+
 - [Website Privacy Policy](https://www.senditgo.com/privacy-policy): Website visitors, enquiries and expressions of interest.
 - [Driver app privacy policy](https://www.senditgo.com/privacy): Driver app and delivery services.
-- [Account deletion](https://www.senditgo.com/account-deletion): How to delete an account and associated data.
-
-## Notes
-- Status: launching 2027; early access is open now.
-- Core capabilities: automated delivery planning and route optimisation, live GPS fleet tracking, dynamic driver rosters / run orders, paperless electronic proof of delivery (ePOD), real-time order status updates, customer-facing live tracking, driver mobile app.
-- Audience: fleet operators, last-mile and local delivery companies (English-first; APAC/Taiwan).
+- [Data safety](https://www.senditgo.com/data-safety): What we collect, why, and who receives it.
+- [Account and data deletion](https://www.senditgo.com/account-deletion): How to delete your SenditGo account and what gets deleted or retained.

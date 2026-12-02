@@ -35,7 +35,7 @@ Google Fonts receives technical information to deliver typefaces. The delivery d
 
 5. Who we share it with and where it goes
 
-Authorised personnel and service providers may handle personal information to host the website, process enquiries and send email. Where the enquiry form is available, it sends the information you enter to our Google-hosted form processor.
+Authorised personnel and service providers may handle personal information to host the website, process enquiries and send email. The form prepares your enquiry. You choose when to send the details from your email app.
 
 Service providers or support staff may process information overseas. We handle overseas disclosures in accordance with applicable privacy requirements and may also disclose information where required or authorised by law.
 
@@ -62,6 +62,7 @@ If a data breach meets applicable notification requirements, we will notify affe
 For privacy enquiries, access and correction requests or complaints, contact:
 
 2019 Group Pty Ltd (ABN 16 633 010 723)
+Unit 311, 55 Miller Street, Pyrmont NSW 2009
 support@2019group.com.au
 10. Changes to this policy
 
