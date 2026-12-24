@@ -744,4 +744,13 @@ position();
 if (!state.closed && !state.flow) {
   brief = innerWidth < 1900 && !state.draft.text && !state.draft.marks.length;
   open(false);
+  // Further down it would stand on the headlines: whoever scrolls on without using it keeps the first choices only.
+  const shrink = () => {
+    if (scrollY < innerHeight / 2) return;
+    removeEventListener('scroll', shrink);
+    if (panel.hidden || brief || view !== 'single' || state.draft.text || state.draft.marks.length || panel.contains(doc.activeElement)) return;
+    brief = true;
+    render();
+  };
+  addEventListener('scroll', shrink, { passive: true });
 }
