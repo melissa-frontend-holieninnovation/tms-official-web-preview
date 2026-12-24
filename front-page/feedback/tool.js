@@ -150,7 +150,7 @@ function makeMark(kind, box, node, film) {
 root.className = 'sgn-root';
 root.translate = false;
 const bar = h('div', { className: 'sgn-bar' });
-const tab = button('', () => (panel.hidden ? open() : close()), { 'aria-expanded': 'false', 'aria-controls': 'sgn-panel' });
+const tab = button('', () => (panel.hidden ? open() : shut()), { 'aria-expanded': 'false', 'aria-controls': 'sgn-panel' });
 bar.append(tab);
 const panel = h('div', { className: 'sgn-panel', id: 'sgn-panel', hidden: true, role: 'dialog', 'aria-labelledby': 'sgn-title', 'data-lenis-prevent': '' });
 const note = h('textarea', { id: 'sgn-note', rows: 3, autocomplete: 'off', oninput: () => { state.draft.text = note.value; reset(); save(); } });
@@ -173,6 +173,7 @@ root.append(h('style', { textContent: STYLE }), pins, bar, panel, layer, live);
 let view = 'single'; // single, choose, walk, report
 let step = -1; // the step the reader stands at, in a running flow
 let visitNumber = 0;
+let brief = false; // at the start on a window without room beside the text: only the first choices
 let sure = false;
 let retry = false;
 let busy = false;
@@ -195,13 +196,22 @@ function reset() {
 
 // ---------------------------------------------------------------- the panel
 
-function open() {
+function open(focus = true) {
   panel.hidden = false;
+  state.closed = false;
+  save();
+  if (focus) brief = false;
   tab.setAttribute('aria-expanded', 'true');
   view = state.flow ? (view === 'report' ? 'report' : 'walk') : view === 'choose' ? 'choose' : 'single';
   if (state.flow && step < 0) step = state.flow.steps.length - 1;
   render();
-  (panel.querySelector('#sgn-note') ?? panel.querySelector('button'))?.focus({ preventScroll: true });
+  if (focus) (panel.querySelector('#sgn-note') ?? panel.querySelector('button'))?.focus({ preventScroll: true });
+}
+/** The reader closed it, so it stays closed on the next page and the next visit. */
+function shut() {
+  state.closed = true;
+  save();
+  close();
 }
 function close(focus = true) {
   panel.hidden = true;
@@ -223,6 +233,14 @@ const marksList = () => {
 };
 const choices = (label, entries, chosen, pick) => h('div', { className: 'sgn-row', role: 'group', 'aria-label': label },
   ...entries.map(([value, text]) => button(text, () => { pick(value); reset(); save(); render(value); }, { 'aria-pressed': String(value === chosen), 'data-v': String(value) })));
+
+function chooseFlow() {
+  brief = false;
+  view = 'choose';
+  reset();
+  render();
+  panel.querySelector('.sgn-goal').focus({ preventScroll: true });
+}
 
 /** Draws the panel for what is going on now. `focus` is the value of the choice that was just pressed. */
 function render(focus) {
@@ -251,7 +269,12 @@ function render(focus) {
     button(w.copy, () => { const all = ready(text, whole, false); if (all) copy(all, ok => say(ok ? 'copied' : 'blocked')); }),
   ];
   let parts;
-  if (view === 'choose') {
+  if (brief && view === 'single') {
+    parts = [title(w.title),
+      h('div', { className: 'sgn-row', role: 'group', 'aria-label': w.modes },
+        button(w.spot, () => mark('spot')), button(w.area, () => mark('area')), button(w.whole, () => { brief = false; addMark(makeMark('screen', { x: 0, y: 0 })); open(); })),
+      h('div', { className: 'sgn-act' }, button(w.note, () => open()), button(w.flow, chooseFlow), button(w.close, shut))];
+  } else if (view === 'choose') {
     parts = [title(w.flow), h('p', { className: 'sgn-q', style: 'margin:0 0 10px', textContent: w.flowAbout }),
       ...FLOWS.map(item => button('', () => start(item), { className: 'sgn-btn sgn-goal' })), button('', () => start(null), { className: 'sgn-btn sgn-goal' }),
       h('div', { className: 'sgn-act' }, button(w.back, () => { view = 'single'; render(); panel.querySelector('#sgn-note').focus({ preventScroll: true }); }))];
@@ -288,9 +311,9 @@ function render(focus) {
   } else {
     parts = [title(w.title), ...writing(),
       h('div', { className: 'sgn-act' }, ...delivery('single', () => composeNote(context(), draft.marks, note.value)),
-        (draft.text || draft.marks.length) ? button(w.clear, () => { state.draft = fresh(); reset(); save(); render(); note.focus({ preventScroll: true }); }) : null, button(w.close, () => close())),
+        (draft.text || draft.marks.length) ? button(w.clear, () => { state.draft = fresh(); reset(); save(); render(); note.focus({ preventScroll: true }); }) : null, button(w.close, shut)),
       ...messages.slice(0, 3), h('p', { className: 'sgn-q', textContent: ENDPOINT ? w.quietDirect : w.quiet }), messages[3],
-      h('div', { className: 'sgn-foot' }, h('div', { className: 'sgn-row' }, button(w.flow, () => { view = 'choose'; reset(); render(); panel.querySelector('.sgn-goal').focus({ preventScroll: true }); })))];
+      h('div', { className: 'sgn-foot' }, h('div', { className: 'sgn-row' }, button(w.flow, chooseFlow)))];
   }
   const kept = panel.scrollTop;
   const typing = doc.activeElement === note;
@@ -710,9 +733,14 @@ function saveFile() {
 }
 
 addEventListener('resize', position);
-panel.addEventListener('keydown', (event) => { if (event.key === 'Escape') { event.stopPropagation(); close(); } });
+panel.addEventListener('keydown', (event) => { if (event.key === 'Escape') { event.stopPropagation(); shut(); } });
 if (state.flow) { step = state.flow.steps.length - 1; visitNumber = Math.max(0, ...state.flow.steps.map(item => item.visit)) + (state.flow.steps.at(-1)?.path === safePath(location.pathname) ? 0 : 1); view = 'walk'; }
 doc.body.append(root);
 drawPins();
 render();
 position();
+// A review page starts with the panel open, without taking the cursor. A running flow stays out of the way.
+if (!state.closed && !state.flow) {
+  brief = innerWidth < 1900 && !state.draft.text && !state.draft.marks.length;
+  open(false);
+}
