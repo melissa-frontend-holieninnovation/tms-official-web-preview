@@ -1,0 +1,19 @@
+# SenditGo
+
+> SenditGo is transport management software for local and last-mile delivery fleets. It brings route planning, dispatch, live tracking and proof of delivery together. Launching 2027. Get early access.
+
+In Australia, SenditGo is a registered business name of 2019 Group Pty Ltd (ABN 16 633 010 723).
+
+## Product
+
+- [SenditGo overview](https://www.senditgo.com.au/): Operations Deck, Routing Engine, Proof of Delivery, Total fleet oversight, Live Tracking and Intuitive UI.
+- [About SenditGo](https://www.senditgo.com.au/company): Build runs, assign orders and review the day in Order Management. Drivers follow their run and record delivery details.
+- [Meet SAM, your planning engine](https://www.senditgo.com.au/company#sam): SAM stands for Smart Adaptive Model. It brings your delivery requirements and available vehicles together to help you build a workable route plan.
+- [Contact SenditGo](https://www.senditgo.com.au/contact): Get early access or ask about a demo, pricing or integrations.
+
+## Privacy and data
+
+- [Website Privacy Policy](https://www.senditgo.com.au/privacy-policy): Website visitors, enquiries and expressions of interest.
+- [Driver app privacy policy](https://www.senditgo.com.au/privacy): Driver app and delivery services.
+- [Data safety](https://www.senditgo.com.au/data-safety): What we collect, why, and who receives it.
+- [Account and data deletion](https://www.senditgo.com.au/account-deletion): How to delete your SenditGo account and what gets deleted or retained.

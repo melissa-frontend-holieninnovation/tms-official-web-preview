@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/tms-official-web-preview/front-page/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/tms-official-web-preview/front-page/icons/favicon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/tms-official-web-preview/front-page/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/tms-official-web-preview/front-page/site.webmanifest" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#007FFF" />
+    <script>document.documentElement.dataset.theme = (function readInitialMode() {
+  try {
+    const saved = localStorage.getItem("theme") ?? localStorage.getItem("senditgo-v29-theme");
+    if (saved === "light" || saved === "dark") return saved;
+  } catch {
+  }
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+})();</script>
+    <!-- Fallback title; per route, react-helmet-async (src/App.tsx RouteSeo)
+         sets a unique title/description/canonical + og:title/description/url +
+         twitter:title/description, baked per route by scripts/prerender.mjs.
+         Only GLOBAL (non-per-route) tags live here to avoid duplicates. -->
+    <title>SenditGo | Transport Management Software for Last-Mile Fleets</title>
+
+    <!-- Open Graph (global parts) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SenditGo" />
+    <meta property="og:locale" content="en_AU" />
+    <meta
+      property="og:image"
+      content="https://www.senditgo.com.au/og/og-default.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="SenditGo — intelligent transport management, launching 2027"
+    />
+
+    <!-- X / Twitter (global parts) -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:image"
+      content="https://www.senditgo.com.au/og/og-default.png"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="SenditGo — intelligent transport management, launching 2027"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Magistral Bold Italic is every display heading. Preloaded so the first
+         paint does not set headings in the Inter fallback (font-display: swap)
+         and then reflow them. -->
+    <link
+      rel="preload"
+      href="/tms-official-web-preview/front-page/fonts/magistral-bold-italic.woff"
+      as="font"
+      type="font/woff"
+      crossorigin
+    />
+    <!-- demo-v28 hybrid type system: Manrope (body) + Roboto/Roboto Mono (guide's
+         system face, fallbacks + tick labels). Magistral itself is self-hosted
+         in /fonts via @font-face inside the page. -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Shared publisher and website. RouteSeo supplies each page and the Home product entity. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://www.senditgo.com.au/#organization",
+            "name": "SenditGo",
+            "alternateName": ["Sendit Go", "Send it Go"],
+            "url": "https://www.senditgo.com.au/",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://www.senditgo.com.au/icons/icon-512.png",
+              "width": 512,
+              "height": 512
+            },
+            "description": "SenditGo provides transport management software for local and last-mile delivery fleets. In Australia, SenditGo is a registered business name of 2019 Group Pty Ltd (ABN 16 633 010 723)."
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://www.senditgo.com.au/#website",
+            "url": "https://www.senditgo.com.au/",
+            "name": "SenditGo",
+            "alternateName": ["Sendit Go", "Send it Go"],
+            "inLanguage": "en-AU",
+            "publisher": {
+              "@id": "https://www.senditgo.com.au/#organization"
+            }
+          }
+        ]
+      }
+    </script>
+    <script type="module" crossorigin src="/tms-official-web-preview/front-page/assets/index-C9faJYkW.js"></script>
+    <link rel="stylesheet" crossorigin href="/tms-official-web-preview/front-page/assets/index-Dqse_Gaf.css">
+    <meta name="robots" content="noindex,nofollow">
+  </head>
+  <body>
+    <div id="root"></div>
+    <script data-base="/tms-official-web-preview/front-page/">(function warmOpeningFilm(base, sources, create, saveData, getUrl, inline) {
+  const path2 = location.pathname;
+  if (path2 !== base && path2 !== base + "index.html") return;
+  const start = () => {
+    if (window.senditgoOpeningFilm !== void 0 || location.hash || document.hidden || scrollY > 0 || matchMedia("(prefers-reduced-motion: reduce)").matches || saveData()) return;
+    const video = document.querySelector("video[data-opening-film]") ?? create();
+    if (!inline(video)) return;
+    const url = getUrl(base, sources);
+    if (url && video.getAttribute("src") !== url) video.src = url;
+    video.preload = "auto";
+    window.senditgoOpeningFilm = video;
+    if (video.isConnected && video.getBoundingClientRect().bottom > 0) {
+      void video.play().then(() => {
+        if (video.requestVideoFrameCallback) {
+          video.requestVideoFrameCallback(() => {
+            video.dataset.frameReady = "";
+          });
+        } else video.dataset.frameReady = "";
+      }).catch(() => {
+      });
+    }
+  };
+  const sheet = document.querySelector('link[rel="stylesheet"]');
+  if (sheet && !sheet.sheet) {
+    sheet.addEventListener("load", start, { once: true });
+    sheet.addEventListener("error", start, { once: true });
+  } else start();
+})(document.currentScript.dataset.base,[{"media":"(max-width: 600px) and (max-aspect-ratio: 3/4)","file":"videos/broll/broll-hero-melbourne-dusk-portrait-scroll.mp4"},{"file":"videos/broll/broll-hero-melbourne-dusk-scroll.mp4"}],function createFilmPlayer() {
+  const video = document.createElement("video");
+  video.preload = "none";
+  video.defaultMuted = true;
+  video.muted = true;
+  video.playsInline = true;
+  video.loop = true;
+  video.setAttribute("aria-hidden", "true");
+  video.setAttribute("data-page-video", "");
+  return video;
+},function saveFilmData() {
+  return Boolean(navigator.connection?.saveData);
+},function pageFilmUrl(base, sources) {
+  const source = sources.find((item) => !item.media || matchMedia(item.media).matches);
+  return source ? base + source.file : void 0;
+},function canAutoplayInline(video) {
+  const player = video;
+  return player.webkitSupportsPresentationMode?.("inline") !== false;
+});</script>
+  </body>
+</html>
