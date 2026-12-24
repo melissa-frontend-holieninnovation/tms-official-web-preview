@@ -53,7 +53,8 @@ function place() {
   let nearest = -Infinity;
   for (const [selector, name] of SECTIONS) {
     const node = doc.querySelector(selector);
-    if (!node?.checkVisibility()) continue;
+    // The footer waits unseen behind the whole page, so only what can be seen counts.
+    if (!node?.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
     const { top } = node.getBoundingClientRect();
     if (top <= innerHeight / 2 && top >= nearest) { nearest = top; screen = name; }
   }
