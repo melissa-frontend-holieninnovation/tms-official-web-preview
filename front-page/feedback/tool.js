@@ -137,7 +137,7 @@ function makeMark(kind, box, node, film) {
   const owner = node ?? doc.elementsFromPoint(box.x + (box.w ?? 0) / 2, box.y + (box.h ?? 0) / 2).find(at => !root.contains(at) && !at.matches('canvas,html,body') && opacity(at) >= 0.2) ?? null;
   const from = owner?.getBoundingClientRect();
   const mark = {
-    n: nextNumber(state.draft.marks), kind, text: node ? nameOf(node) : '', path, section: screen, at: Math.round(Math.min(1, scrollY / pageHeight()) * 100), scroll: Math.round(scrollY), tall: Math.round(pageHeight()),
+    n: nextNumber(state.draft.marks), kind, text: node ? nameOf(node) : '', path, section: screen, at: Math.round(Math.min(1, scrollY / pageHeight()) * 1000) / 10, scroll: Math.round(scrollY), tall: Math.round(pageHeight()),
     x: Math.round(box.x), y: Math.round(box.y), ...(box.w ? { w: Math.round(box.w), h: Math.round(box.h) } : {}), window: `${innerWidth} x ${innerHeight}`,
     selector: node ? selectorOf(node) : '', anchor: owner ? selectorOf(owner) : '', dx: from ? box.x - from.left : box.x, dy: from ? box.y - from.top : box.y, film: filmOf(film ?? (node?.matches('video') ? node : null)),
   };
