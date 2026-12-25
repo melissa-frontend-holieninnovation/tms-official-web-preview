@@ -1,1 +1,0 @@
-import{J as t,a4 as e,l as n}from"./index-DRVV8W6m.js";function a(){e("X-Token"),e("X-Refresh-Token"),n.getState().logout()}function r(){a();const o=t();window.location.pathname!==o&&(window.location.href=o)}export{a as c,r as f};

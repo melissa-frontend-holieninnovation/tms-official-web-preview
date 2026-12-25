@@ -1,0 +1,1 @@
+import{J as t,a5 as e,l as n}from"./index-oBst720P.js";function a(){e("X-Token"),e("X-Refresh-Token"),n.getState().logout()}function r(){a();const o=t();window.location.pathname!==o&&(window.location.href=o)}export{a as c,r as f};

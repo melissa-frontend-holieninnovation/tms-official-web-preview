@@ -172,7 +172,13 @@ function makeMark(kind, box, node, film) {
 root.className = 'sgn-root';
 root.translate = false;
 const bar = h('div', { className: 'sgn-bar', 'data-undim': '' });
-const tab = button('', () => (panel.hidden ? open() : state.flow ? close() : shut()), { 'aria-expanded': 'false', 'aria-controls': 'sgn-panel' });
+/** One press starts marking. What is kept, or a running flow, opens the panel instead. */
+const press = () => {
+  if (!panel.hidden) state.flow ? close() : shut();
+  else if (state.flow || state.draft.text || state.draft.marks.length) open();
+  else mark('spot');
+};
+const tab = button('', press, { 'aria-expanded': 'false', 'aria-controls': 'sgn-panel' });
 bar.append(tab);
 const panel = h('div', { className: 'sgn-panel', id: 'sgn-panel', hidden: true, role: 'dialog', 'aria-labelledby': 'sgn-title', 'data-lenis-prevent': '', 'data-undim': '' });
 const note = h('textarea', { id: 'sgn-note', rows: 3, autocomplete: 'off', oninput: () => { bind(); state.draft.text = note.value; reset(); save(); } });
@@ -229,6 +235,7 @@ function open(focus = true) {
   if (state.flow && step < 0) step = state.flow.steps.length - 1;
   // A flag belongs to the screen the reader looks at now, also right after a change.
   if (view === 'walk' && empty()) record(); else render();
+  followPins(); // marks kept from before a reload are drawn again with the panel
   if (focus) (panel.querySelector('#sgn-note') ?? panel.querySelector('button'))?.focus({ preventScroll: true });
 }
 /** The reader closed it, so it stays closed on the next page and the next visit. */
@@ -506,14 +513,15 @@ function followPins() {
   for (const { mark, node } of pinned) {
     const owner = mark.path === here ? ownerOf(mark) : null;
     const box = owner?.getBoundingClientRect() ?? (mark.path === here && !mark.anchor ? { left: 0, top: 0, width: 1 } : null);
-    // A held section shows other things in the same place later on: a mark belongs to its own moment of the page.
-    const near = Math.abs(scrollY - mark.scroll / mark.tall * pageHeight()) < innerHeight * (mark.selector ? 1.2 : 0.35);
+    // A held section shows other things in the same place later on: there a mark belongs to its own moment of the page.
+    const along = box && Math.abs(box.top + scrollY - (mark.y - mark.dy) - mark.scroll) < 3;
+    const near = along || Math.abs(scrollY - mark.scroll / mark.tall * pageHeight()) < innerHeight * (mark.selector ? 1.2 : 0.35);
     const seen = box && near && box.width > 0 && (!owner || opacity(owner) > 0.15);
-    node.hidden = !seen;
-    if (!seen) continue;
+    if (!seen) { if (!node.hidden) node.hidden = true; continue; }
     const left = mark.selector ? box.left : box.left + mark.dx;
     const top = mark.selector ? box.top : box.top + mark.dy;
-    node.hidden = cutOff(owner, left + (mark.w ? (mark.selector ? box.width : mark.w) / 2 : 0), top + (mark.w ? (mark.selector ? box.height : mark.h) / 2 : 0));
+    const cut = cutOff(owner, left + (mark.w ? (mark.selector ? box.width : mark.w) / 2 : 0), top + (mark.w ? (mark.selector ? box.height : mark.h) / 2 : 0));
+    if (node.hidden !== cut) node.hidden = cut; // never hidden and shown again within one frame
     node.style.left = `${left}px`;
     node.style.top = `${top}px`;
     if (mark.w) {
@@ -529,6 +537,27 @@ let corner = null;
 let pointer = null;
 let at = { x: 0, y: 0 };
 let coarse = false;
+/** The nearest box around this place that scrolls by itself, or nothing when the page does. */
+function scrollerAt(x, y, dx = 1, dy = 1) {
+  for (let node = doc.elementsFromPoint(x, y).find(item => !root.contains(item)); node && node !== doc.body && node !== doc.documentElement; node = node.parentElement) {
+    const style = getComputedStyle(node);
+    if ((dy && /auto|scroll/.test(style.overflowY) && node.scrollHeight > node.clientHeight + 1) || (dx && /auto|scroll/.test(style.overflowX) && node.scrollWidth > node.clientWidth + 1)) return node;
+  }
+  return null;
+}
+/** Moves a list or a drawer under this place. False when the page itself should move. */
+function moveBox(place, dx, dy) {
+  for (let node = scrollerAt(place.x, place.y, dx, dy); node && node !== doc.body && node !== doc.documentElement; node = node.parentElement) {
+    const [x, y] = [node.scrollLeft, node.scrollTop];
+    if (/auto|scroll/.test(getComputedStyle(node).overflow)) node.scrollBy({ left: dx, top: dy, behavior: 'instant' });
+    if (node.scrollLeft !== x || node.scrollTop !== y) return true;
+  }
+  return false;
+}
+const originOf = box => (box ? { x: box.getBoundingClientRect().left - box.scrollLeft, y: box.getBoundingClientRect().top - box.scrollTop } : { x: -scrollX, y: -scrollY });
+/** The first corner stays on its place of the page while the page or a list moves. */
+const hold = (point) => { const box = scrollerAt(point.x, point.y); return { ...point, box, origin: originOf(box) }; };
+const held = (from) => { const now = originOf(from.box); return { x: from.x + now.x - from.origin.x, y: from.y + now.y - from.origin.y }; };
 const boxOf = (a, b) => ({ x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(a.x - b.x), h: Math.abs(a.y - b.y) });
 const put = (node, box) => {
   node.hidden = !box;
@@ -544,7 +573,7 @@ function setHint(key) {
   doneButton.textContent = w.done;
 }
 function paint(part) {
-  if (corner) put(outline, boxOf(corner, at));
+  if (corner) put(outline, boxOf(held(corner), at));
   else if (part) { const box = part.getBoundingClientRect(); put(outline, { x: box.left, y: box.top, w: box.width, h: box.height }); } else put(outline, null);
   cross.style.left = `${at.x}px`;
   cross.style.top = `${at.y}px`;
@@ -578,10 +607,13 @@ function stopMarking() {
 function pick(point) {
   const { part, film } = partAt(point.x, point.y);
   const same = state.draft.marks.find(item => part && item.selector && ownerOf(item) === part);
-  if (same) removeMark(same);
+  // A press never removes a mark: only its own × or Undo does.
+  if (same) live.textContent = W().alreadyMarked(same.n);
   else if (part) { const box = part.getBoundingClientRect(); addMark(makeMark(kindOf(part), { x: box.left, y: box.top, w: box.width, h: box.height }, part)); }
   else addMark(makeMark('spot', point, null, film));
-  if (state.draft.marks.length < MARKS_MAX || same) setHint(); else { setHint(); hint.textContent = W().limit; }
+  setHint();
+  if (same) hint.textContent = W().alreadyMarked(same.n);
+  else if (state.draft.marks.length >= MARKS_MAX) hint.textContent = W().limit;
 }
 function takeArea(box) {
   corner = null;
@@ -590,8 +622,8 @@ function takeArea(box) {
   setHint();
 }
 const setCorner = (point) => {
-  if (corner) return takeArea(boxOf(corner, point));
-  corner = { ...point };
+  if (corner) return takeArea(boxOf(held(corner), point));
+  corner = hold(point);
   paint();
   setHint();
 };
@@ -599,6 +631,15 @@ const pointOf = event => ({ x: Math.min(innerWidth - 1, Math.max(0, event.client
 const onTool = event => tool.contains(event.target);
 let drag = null;
 let looking = 0;
+/** Once per frame, however many moves the pointer reports. */
+function look() {
+  cancelAnimationFrame(looking);
+  looking = requestAnimationFrame(() => {
+    if (layer.hidden) return;
+    if (drag?.moved) put(outline, boxOf(held(drag.from), at));
+    else if (!drag) paint(mode === 'spot' ? partAt(at.x, at.y).part : null);
+  });
+}
 layer.addEventListener('pointerdown', (event) => {
   if (onTool(event) || event.button || !event.isPrimary) return;
   coarse = event.pointerType === 'touch';
@@ -606,16 +647,13 @@ layer.addEventListener('pointerdown', (event) => {
   layer.focus({ preventScroll: true });
   cross.hidden = true;
   pointer = event.pointerId;
-  drag = { from: pointOf(event), moved: false };
+  drag = { from: hold(pointOf(event)), moved: false };
 });
 layer.addEventListener('pointermove', (event) => {
   if (!event.isPrimary || (onTool(event) && !drag)) return void paint();
   at = pointOf(event);
   if (drag && Math.hypot(at.x - drag.from.x, at.y - drag.from.y) > (coarse ? 10 : 4)) drag.moved = true;
-  if (drag?.moved && !coarse) return put(outline, boxOf(drag.from, at));
-  if (coarse || drag) return;
-  cancelAnimationFrame(looking);
-  looking = requestAnimationFrame(() => { if (!layer.hidden && !drag) paint(mode === 'spot' ? partAt(at.x, at.y).part : null); });
+  if (!coarse) look();
 });
 layer.addEventListener('pointerup', (event) => {
   if (!drag || event.pointerId !== pointer) return;
@@ -623,11 +661,29 @@ layer.addEventListener('pointerup', (event) => {
   const end = pointOf(event);
   drag = null;
   at = end;
-  if (moved && !coarse) { corner = null; takeArea(boxOf(from, end)); } else if (!moved && mode === 'area') setCorner(end);
+  if (moved && !coarse) { corner = null; takeArea(boxOf(held(from), end)); } else if (!moved && mode === 'area') setCorner(end);
   else if (!moved) { pick(end); paint(); }
 });
 for (const name of ['pointercancel', 'lostpointercapture']) layer.addEventListener(name, () => { if (drag) { drag = null; paint(); } });
-addEventListener('scroll', () => { if (!layer.hidden && !drag) { corner = null; paint(); setHint(); } }, { passive: true });
+addEventListener('scroll', () => { if (!layer.hidden && !coarse) look(); else if (!layer.hidden) paint(); }, { passive: true, capture: true });
+// A finger moves the page by itself; a list or a drawer under it is moved here.
+let finger = null;
+layer.addEventListener('touchstart', (event) => {
+  const { clientX: x, clientY: y } = event.touches[0];
+  finger = !onTool(event) && scrollerAt(x, y, 0, 1) ? { x, y } : null;
+}, { passive: true });
+layer.addEventListener('touchmove', (event) => {
+  if (!finger) return;
+  event.preventDefault();
+  const { clientX: x, clientY: y } = event.touches[0];
+  moveBox(finger, 0, finger.y - y);
+  finger = { x, y };
+}, { passive: false });
+layer.addEventListener('wheel', (event) => {
+  if (event.ctrlKey || onTool(event)) return;
+  const by = event.deltaMode === 1 ? 32 : event.deltaMode === 2 ? innerHeight : 1;
+  if (moveBox(pointOf(event), event.deltaX * by, event.deltaY * by)) { event.preventDefault(); event.stopPropagation(); }
+}, { passive: false });
 
 let stop = -1;
 /** Every part a person can see now, in reading order: what the arrow keys go through. */
@@ -646,6 +702,10 @@ layer.addEventListener('keydown', (event) => {
     return;
   }
   if (onTool(event)) return;
+  const page = { PageUp: -0.9, PageDown: 0.9 }[event.key];
+  if (page) { if (moveBox(at, 0, page * innerHeight)) event.preventDefault(); return; }
+  // Typing is writing: the note opens with what was typed.
+  if ((event.key.length === 1 && event.key !== ' ') || event.isComposing || event.keyCode === 229) return stopMarking();
   const move = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
   if (event.key === 'Enter') {
     event.preventDefault();
