@@ -32,7 +32,7 @@ export const STYLE = `
 .sgn-root textarea::placeholder{color:var(--q);opacity:1}
 .sgn-act{display:flex;flex-wrap:wrap;gap:6px 4px;margin-top:10px}
 .sgn-root .sgn-status{margin-top:8px}.sgn-status:empty{display:none}
-.sgn-form{display:inline-block;margin:6px 0 0;color:var(--tx);font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.sgn-root .sgn-about{margin:0 0 8px;padding:4px 8px;border:1px solid var(--bd);border-radius:6px;font-size:12px;color:var(--q);overflow-wrap:anywhere}
 .sgn-foot{margin-top:12px;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--bd) 45%,transparent)}.sgn-foot .sgn-row{margin:0}
 .sgn-layer{position:fixed;inset:0;cursor:crosshair;background:rgba(0,0,0,.04);touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .sgn-layer:focus-visible{outline-offset:-3px}
@@ -50,6 +50,6 @@ export const STYLE = `
 }
 @media (forced-colors:active){.sgn-btn{border:1px solid ButtonText}.sgn-box{border-color:Highlight;forced-color-adjust:none}}
 @media (prefers-reduced-motion:reduce){.sgn-root *{transition:none!important;animation:none!important}}
-html[data-sgn-marking] body *{pointer-events:auto!important}
+html[data-sgn-marking] body *:not(.sgt-root,.sgt-root *){pointer-events:auto!important}
 html[data-sgn-marking] .sgn-root :is(.sgn-box,.sgn-box *,.sgn-cross,.sgn-live){pointer-events:none!important}
 `;

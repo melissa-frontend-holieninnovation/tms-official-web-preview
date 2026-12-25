@@ -1,8 +1,12 @@
 // What this page is made of. The tool itself knows nothing about the page: another website only needs its own copy of this file.
 
-/** Direct receiver for "Submit feedback". Empty: the text is copied and the public form opens, as in the Carrier demo. */
-export const ENDPOINT = '';
-export const FORM_URL = 'https://educated-iguanadon-b84.notion.site/43c89adbb34d80cdbacbfc53581ef61b';
+/** Which list the feedback goes to, and the receiver that files it there. */
+export const SITE = 'website';
+export const ENDPOINT = 'https://senditgo-review-feedback.review-feedback-receiver.workers.dev/feedback';
+/** The site's base folder; this file is served from <base>feedback/. */
+export const BASE = new URL('..', import.meta.url).pathname;
+/** The review page starts with the panel open. */
+export const OPEN_AT_START = true;
 
 /** Sections of the front page. The one that most recently passed the middle of the window is where the reader is. */
 export const SECTIONS = [
@@ -19,7 +23,8 @@ export const SECTIONS = [
 ];
 
 /** Pages below the site's base folder. The front page is the empty path. */
-export const PAGES = { contact: 'Contact', 'privacy-policy': 'Privacy', 'design-review/privacy-policy': 'Privacy', company: 'About' };
+const PAGES = { contact: 'Contact', 'privacy-policy': 'Privacy', 'design-review/privacy-policy': 'Privacy', company: 'About' };
+export const pageName = rest => PAGES[rest];
 
 /** Ready flows. The goal is shown; the expected steps appear only in the report, so they give nothing away. */
 export const FLOWS = [

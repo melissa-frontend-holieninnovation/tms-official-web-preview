@@ -1,37 +1,20 @@
-// Direct delivery of the Carrier demo, unchanged but for the address, which comes from site.js.
-import { ENDPOINT } from './site.js';
+// Sends one feedback to the receiver, which files it as one row in Notion. No key is needed here and none is in the page.
+import { ENDPOINT, SITE } from './site.js';
 
+export const receiptOf = id => id.slice(0, 13);
+
+/** The same feedback keeps its number when it is sent again, so a retry never makes a second row. */
 export function createSender(win) {
   let last;
-  return async (text, note, retry = false) => {
-    const context = text.slice(0, -('\nFeedback:\n' + note).length);
-    const key = context.replace(/\nTime: [^\n]+$/, '') + '\nFeedback:\n' + note;
-    if (!last || (!retry && last.key !== key)) last = { key, body: JSON.stringify({ id: win.crypto.randomUUID(), context, note }) };
-    const attempt = last;
-    const body = attempt.body;
-    const post = async () => {
-      const response = await win.fetch(ENDPOINT, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body,
-        credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer',
-        signal: AbortSignal.timeout(5000),
-      });
-      if (!attempt.uncertain && [400, 403, 404, 405, 413, 415, 429, 503].includes(response.status))
-        return { state: 'refused' };
-      if (![200, 202].includes(response.status)) throw new Error('Unavailable');
-      const { state, receipt } = await response.json();
-      if (!/^[0-9a-f]{8}-[0-9a-f]{4}$/.test(receipt) ||
-          !(response.status === 200 ? state === 'sent' : ['received', 'pending'].includes(state)))
-        throw new Error('Unconfirmed receipt');
-      attempt.uncertain = true; // A subsequent refusal cannot undo an earlier acceptance.
-      return { state, receipt };
-    };
-    try {
-      return await post();
-    } catch (error) {
-      attempt.uncertain = true;
-      // A dropped response may have followed a successful insert. Reuse the same id and original context.
-      if (!(error instanceof TypeError) && error.name !== 'TimeoutError') throw error;
-      return post();
-    }
+  return async ({ marks, ...rest }) => {
+    const key = JSON.stringify([rest.kind, rest.note, marks]);
+    if (last?.key !== key) last = { key, id: win.crypto.randomUUID() };
+    // Plain text, so the browser asks no extra question first. The receiver answers only when the row is in Notion.
+    const answer = await win.fetch(ENDPOINT, {
+      method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ id: last.id, site: SITE, ...rest }),
+      credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(20000),
+    });
+    if (!answer.ok) throw new Error(`Not filed (${answer.status})`);
+    return receiptOf(last.id);
   };
 }

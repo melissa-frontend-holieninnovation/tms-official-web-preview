@@ -1,13 +1,14 @@
 // Feedback on a running web page: several marks in one feedback, and one report for a whole task.
 // It looks and speaks like the Carrier demo's tool. It takes no pictures and reads no fields, only the names of the parts a person marks.
-import { ENDPOINT, FLOWS, FORM_URL, PAGES, SECTIONS } from './site.js';
+import * as site from './site.js';
 import { createSender } from './send.js';
 import { STYLE } from './style.js';
 import {
-  FLAG_MAX, MARKS_MAX, REASONS, REFUSED, RESULTS, WORDS, composeNote, composeReport, localeOf, missedSteps, nameOfMark, nextNumber, refusal, reportFile, safeName, safePath, visit,
+  FLAG_MAX, MARKS_MAX, NOTE_MAX, REASONS, REFUSED, RESULTS, WORDS, composeNote, composeReport, localeOf, missedSteps, nameOfMark, nextNumber, refusal, reportFile, safeName, safePath, visit,
 } from './core.js';
 
-const BASE = new URL('..', import.meta.url).pathname;
+// A site may also name its parts itself, add lines about a guided tour, and keep the panel clear of that tour: see the calls to `site.` below.
+const { BASE, FLOWS, SECTIONS } = site;
 const KEY = `sgn-feedback-2:${BASE}`;
 const PART = 'a,button,h1,h2,h3,h4,p,li,dt,dd,img,video,input,textarea,select,label,summary,figcaption,[role=button],[role=tab],[data-testid]';
 const doc = document;
@@ -25,7 +26,7 @@ const h = (tag, props = {}, ...children) => {
 };
 const button = (text, click, props = {}) => h('button', { type: 'button', className: 'sgn-btn', textContent: text, onclick: click, ...props });
 const uuid = () => crypto.randomUUID();
-const locale = () => localeOf(new URLSearchParams(location.search).get('lang') || doc.documentElement.lang);
+const locale = () => site.language?.() ?? localeOf(new URLSearchParams(location.search).get('lang') || doc.documentElement.lang);
 const W = () => WORDS[locale()];
 const theme = () => (doc.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
 
@@ -48,7 +49,7 @@ const pageHeight = () => Math.max(1, doc.documentElement.scrollHeight - innerHei
 function place() {
   const rest = location.pathname.startsWith(BASE) ? location.pathname.slice(BASE.length).replace(/\/$/, '') : location.pathname;
   const path = safePath(location.pathname);
-  if (rest) return { path, screen: PAGES[rest] ?? safeName(rest.split('/').pop()) ?? 'Page' };
+  if (rest || !SECTIONS.length) return { path, screen: site.pageName(rest) || safeName(rest.split('/').pop()) || 'Page' };
   let screen = SECTIONS[0][1];
   let nearest = -Infinity;
   for (const [selector, name] of SECTIONS) {
@@ -74,7 +75,7 @@ const context = () => {
   const { path, screen } = place();
   const bundle = [...doc.querySelectorAll('script[src]')].map(script => /assets\/(index-[\w-]+)\.js/.exec(script.src)?.[1]).find(Boolean);
   return {
-    page: path, section: screen, language: locale(), theme: theme(), width: innerWidth, height: innerHeight, release: bundle ?? 'unknown', time: `${new Date().toISOString().slice(0, 16)}Z`,
+    page: path, section: screen, lines: site.lines?.() ?? [], language: locale(), theme: theme(), width: innerWidth, height: innerHeight, release: bundle ?? 'unknown', time: `${new Date().toISOString().slice(0, 16)}Z`,
     system: browserName(), device: !matchMedia('(pointer:coarse)').matches ? 'desktop' : Math.min(screen_.width, screen_.height) < 600 ? 'phone' : 'tablet',
   };
 };
@@ -92,11 +93,12 @@ const solid = (node) => {
   const alpha = /rgba\(.*,\s*([\d.]+)\)$/.exec(getComputedStyle(node).backgroundColor);
   return getComputedStyle(node).backgroundColor !== 'transparent' && (!alpha || +alpha[1] > 0.9);
 };
+const skipped = node => root.contains(node) || node.matches('canvas,html,body') || Boolean(site.IGNORE && node.closest(site.IGNORE));
 /** Walks down from the top, as the eye does: the first visible part, or else the plain spot and the film behind it. */
 function partAt(x, y) {
   let film = null;
   for (const node of doc.elementsFromPoint(x, y)) {
-    if (root.contains(node) || node.matches('canvas,html,body')) continue;
+    if (skipped(node)) continue;
     if (opacity(node) < 0.2) continue;
     const part = node.closest(PART);
     if (part) {
@@ -111,7 +113,9 @@ function partAt(x, y) {
 function selectorOf(node) {
   const steps = [];
   for (let at = node; at && at !== doc.body && steps.length < 9; at = at.parentElement) {
-    if (at.id && !/\d{4,}|^:/.test(at.id)) { steps.unshift(`#${CSS.escape(at.id)}`); break; }
+    if (at.id && !/\d{3,}|^:/.test(at.id)) { steps.unshift(`#${CSS.escape(at.id)}`); break; }
+    const own = at.dataset.testid;
+    if (/^[a-z][a-z-]*$/.test(own ?? '') && doc.querySelectorAll(`[data-testid="${own}"]`).length === 1) { steps.unshift(`[data-testid="${own}"]`); break; }
     const same = [...at.parentElement.children].filter(other => other.tagName === at.tagName);
     steps.unshift(at.tagName.toLowerCase() + (same.length > 1 ? `:nth-of-type(${same.indexOf(at) + 1})` : ''));
   }
@@ -120,9 +124,18 @@ function selectorOf(node) {
 const kindOf = node => (node.matches('h1,h2,h3,h4') ? 'heading' : node.matches('button,summary,[role=button],[role=tab]') ? 'button' : node.matches('a') ? 'link'
   : node.matches('input,textarea,select,label') ? 'field' : node.matches('video') ? 'film' : node.matches('img') ? 'picture' : node.matches('p,li,dt,dd,figcaption') ? 'text' : 'part');
 /** A part's own words, never those of a form. */
-const nameOf = node => (node.closest('form,[contenteditable],input,textarea,select') ? '' : safeName(node.getAttribute('aria-label') || node.getAttribute('alt') || (node.matches('video') ? '' : node.innerText)));
+const nameOf = node => (site.partId || node.closest('form,[contenteditable],input,textarea,select') ? '' : safeName(node.getAttribute('aria-label') || node.getAttribute('alt') || (node.matches('video') ? '' : node.innerText)));
 const filmOf = node => (node?.currentSrc ? `${node.currentSrc.split('/').pop().split('?')[0]} at ${node.currentTime.toFixed(1)} s` : '');
 
+/** Scrolled out of a list or a drawer: the part is still there, but nobody can see it. */
+function cutOff(node, x, y) {
+  for (let at = node?.parentElement; at && at !== doc.body; at = at.parentElement) {
+    if (getComputedStyle(at).overflow === 'visible') continue;
+    const box = at.getBoundingClientRect();
+    if (box.width && (x < box.left || x > box.right || y < box.top || y > box.bottom)) return true;
+  }
+  return false;
+}
 /** The element each mark belongs to: marks move with it, and hide when it is gone. */
 const owners = new WeakMap();
 function ownerOf(mark) {
@@ -135,12 +148,12 @@ function ownerOf(mark) {
 }
 function makeMark(kind, box, node, film) {
   const { path, screen } = place();
-  const owner = node ?? doc.elementsFromPoint(box.x + (box.w ?? 0) / 2, box.y + (box.h ?? 0) / 2).find(at => !root.contains(at) && !at.matches('canvas,html,body') && opacity(at) >= 0.2) ?? null;
+  const owner = node ?? doc.elementsFromPoint(box.x + (box.w ?? 0) / 2, box.y + (box.h ?? 0) / 2).find(at => !skipped(at) && opacity(at) >= 0.2) ?? null;
   const from = owner?.getBoundingClientRect();
   const mark = {
     n: nextNumber(state.draft.marks), kind, text: node ? nameOf(node) : '', path, section: screen, at: Math.round(Math.min(1, scrollY / pageHeight()) * 1000) / 10, scroll: Math.round(scrollY), tall: Math.round(pageHeight()),
     x: Math.round(box.x), y: Math.round(box.y), ...(box.w ? { w: Math.round(box.w), h: Math.round(box.h) } : {}), window: `${innerWidth} x ${innerHeight}`,
-    selector: node ? selectorOf(node) : '', anchor: owner ? selectorOf(owner) : '', dx: from ? box.x - from.left : box.x, dy: from ? box.y - from.top : box.y, film: filmOf(film ?? (node?.matches('video') ? node : null)),
+    selector: node ? selectorOf(node) : '', anchor: owner ? selectorOf(owner) : '', dx: from ? box.x - from.left : box.x, dy: from ? box.y - from.top : box.y, film: filmOf(film ?? (node?.matches('video') ? node : null)), part: site.partId?.(node ?? owner) ?? '',
   };
   if (owner) owners.set(mark, owner);
   return mark;
@@ -150,14 +163,12 @@ function makeMark(kind, box, node, film) {
 
 root.className = 'sgn-root';
 root.translate = false;
-const bar = h('div', { className: 'sgn-bar' });
+const bar = h('div', { className: 'sgn-bar', 'data-undim': '' });
 const tab = button('', () => (panel.hidden ? open() : shut()), { 'aria-expanded': 'false', 'aria-controls': 'sgn-panel' });
 bar.append(tab);
-const panel = h('div', { className: 'sgn-panel', id: 'sgn-panel', hidden: true, role: 'dialog', 'aria-labelledby': 'sgn-title', 'data-lenis-prevent': '' });
+const panel = h('div', { className: 'sgn-panel', id: 'sgn-panel', hidden: true, role: 'dialog', 'aria-labelledby': 'sgn-title', 'data-lenis-prevent': '', 'data-undim': '' });
 const note = h('textarea', { id: 'sgn-note', rows: 3, autocomplete: 'off', oninput: () => { state.draft.text = note.value; reset(); save(); } });
 const status = h('p', { className: 'sgn-status', role: 'status' });
-const formLink = h('a', { className: 'sgn-form', href: FORM_URL, target: '_blank', rel: 'noopener noreferrer', hidden: true });
-const fallback = h('textarea', { readOnly: true, hidden: true, autocomplete: 'off' });
 const pins = h('div', { 'aria-hidden': 'true' });
 const outline = h('div', { className: 'sgn-box', hidden: true });
 const cross = h('div', { className: 'sgn-cross', hidden: true });
@@ -167,7 +178,7 @@ const hint = h('span', { className: 'sgn-hint' });
 const keys = h('span', { className: 'sgn-live', id: 'sgn-keys' });
 const undoButton = button('', undo);
 const doneButton = button('', () => stopMarking(), { className: 'sgn-btn sgn-btn--solid' });
-const tool = h('div', { className: 'sgn-tool' }, count, hint, undoButton, doneButton);
+const tool = h('div', { className: 'sgn-tool', 'data-undim': '' }, count, hint, undoButton, doneButton);
 const layer = h('div', { className: 'sgn-layer', hidden: true, tabIndex: 0, role: 'application', 'aria-describedby': 'sgn-keys' }, keys, outline, cross, tool);
 root.append(h('style', { textContent: STYLE }), pins, bar, panel, layer, live);
 
@@ -179,7 +190,9 @@ let sure = false;
 let retry = false;
 let busy = false;
 let attempt = 0;
-const send = ENDPOINT ? createSender(window) : null;
+let beside = null; // the tour card whose Feedback button opened the panel
+let returnTo = null;
+const send = createSender(window);
 
 function say(key, ...args) {
   const word = key ? W()[key] : '';
@@ -190,8 +203,6 @@ function reset() {
   attempt += 1;
   retry = false;
   sure = false;
-  formLink.hidden = true;
-  fallback.hidden = true;
   say('');
 }
 
@@ -219,7 +230,8 @@ function close(focus = true) {
   tab.setAttribute('aria-expanded', 'false');
   if (view === 'report') view = 'walk';
   position();
-  if (focus) tab.focus({ preventScroll: true });
+  if (focus) (returnTo?.isConnected ? returnTo : tab).focus({ preventScroll: true });
+  beside = returnTo = null;
   render();
 }
 
@@ -250,13 +262,12 @@ function render(focus) {
   root.lang = locale();
   root.dataset.theme = theme();
   tab.textContent = flow && step >= 0 ? w.tabStep(step + 1) : w.tab;
-  formLink.textContent = `${w.openForm} ↗`;
-  fallback.setAttribute('aria-label', w.fallback);
-  note.maxLength = flow ? FLAG_MAX : 1900;
+  note.maxLength = flow ? FLAG_MAX : NOTE_MAX;
   note.placeholder = w.placeholder;
   if (note.value !== draft.text) note.value = draft.text;
   if (panel.hidden) return;
   const title = text => h('h2', { id: 'sgn-title', textContent: text });
+  const about = site.about?.();
   const writing = () => [
     h('div', { className: 'sgn-row', role: 'group', 'aria-label': w.modes },
       button(w.spot, () => mark('spot')), button(w.area, () => mark('area')), button(w.whole, () => { addMark(makeMark('screen', { x: 0, y: 0 })); render(); })),
@@ -264,17 +275,14 @@ function render(focus) {
     h('label', { htmlFor: 'sgn-note', textContent: w.note }), note,
     h('p', { className: 'sgn-q', textContent: w.privacy }),
   ];
-  const messages = [status, formLink, fallback, h('p', { className: 'sgn-q', textContent: stores ? w.kept : w.noStore })];
-  const delivery = (text, whole) => [
-    button(retry ? w.retry : w.submit, () => submit(text, whole), { className: 'sgn-btn sgn-btn--solid', disabled: busy }),
-    button(w.copy, () => { const all = ready(text, whole, false); if (all) copy(all, ok => say(ok ? 'copied' : 'blocked')); }),
-  ];
+  const kept = h('p', { className: 'sgn-q', textContent: stores ? w.kept : w.noStore });
+  const deliver = kind => button(retry ? w.retry : w.submit, () => submit(kind), { className: 'sgn-btn sgn-btn--solid', disabled: busy, 'data-sgn': 'submit' });
   let parts;
   if (brief && view === 'single') {
     parts = [title(w.title),
       h('div', { className: 'sgn-row', role: 'group', 'aria-label': w.modes },
         button(w.spot, () => mark('spot')), button(w.area, () => mark('area')), button(w.whole, () => { brief = false; addMark(makeMark('screen', { x: 0, y: 0 })); open(); })),
-      h('div', { className: 'sgn-act' }, button(w.note, () => open()), button(w.flow, chooseFlow), button(w.close, shut))];
+      h('div', { className: 'sgn-act' }, button(w.note, () => open()), button(w.flow, chooseFlow), button(w.close, shut, { 'data-sgn': 'close' }))];
   } else if (view === 'choose') {
     parts = [title(w.flow), h('p', { className: 'sgn-q', style: 'margin:0 0 10px', textContent: w.flowAbout }),
       ...FLOWS.map(item => button('', () => start(item), { className: 'sgn-btn sgn-goal' })), button('', () => start(null), { className: 'sgn-btn sgn-goal' }),
@@ -292,7 +300,7 @@ function render(focus) {
       ...(draft.between && step ? [h('p', { className: 'sgn-lab', textContent: w.reason }), choices(w.reason, Object.keys(REASONS).map(value => [value, w.reasons[value]]), draft.reason, value => { draft.reason = value; })] : []),
       ...writing(),
       h('div', { className: 'sgn-act' }, button(w.add, () => addFlag(), { className: 'sgn-btn sgn-btn--solid' }), button(w.keep, () => close()), button(w.finish, finish)),
-      status, h('div', { className: 'sgn-foot' }, h('div', { className: 'sgn-row' }, button(w.step, () => { record(true); render(); }))), messages.at(-1)];
+      status, h('div', { className: 'sgn-foot' }, h('div', { className: 'sgn-row' }, button(w.step, () => { record(true); render(); }))), kept];
   } else if (view === 'report' && flow) {
     const missed = missedSteps(flow, FLOWS);
     parts = [title(`${w.report} · ${flow.name}`), h('p', { className: 'sgn-q', style: 'margin:0 0 8px', textContent: w.steps(flow.steps.length, flow.flags.length) }),
@@ -306,20 +314,21 @@ function render(focus) {
           button('×', () => removeFlag(flag), { className: 'sgn-btn sgn-x', 'aria-label': w.removeFlag(flag.number) }))),
       ])),
       missed.length ? h('p', { className: 'sgn-q', textContent: w.missed(missed.join(', ')) }) : null,
-      h('div', { className: 'sgn-act' }, ...delivery('report', () => composeReport(flow, context(), FLOWS)), button(w.file, saveFile)),
-      ...messages.slice(0, 3),
-      h('div', { className: 'sgn-foot' }, h('div', { className: 'sgn-row' }, button(w.keep, () => close()), button(sure ? w.sure : w.drop, dropFlow))), messages[3]];
+      h('div', { className: 'sgn-act' }, deliver('flow'), button(w.file, saveFile)),
+      status,
+      h('div', { className: 'sgn-foot' }, h('div', { className: 'sgn-row' }, button(w.keep, () => close()), button(sure ? w.sure : w.drop, dropFlow))), kept];
   } else {
     parts = [title(w.title), ...writing(),
-      h('div', { className: 'sgn-act' }, ...delivery('single', () => composeNote(context(), draft.marks, note.value)),
-        (draft.text || draft.marks.length) ? button(w.clear, () => { state.draft = fresh(); reset(); save(); render(); note.focus({ preventScroll: true }); }) : null, button(w.close, shut)),
-      ...messages.slice(0, 3), h('p', { className: 'sgn-q', textContent: ENDPOINT ? w.quietDirect : w.quiet }), messages[3],
+      h('div', { className: 'sgn-act' }, deliver('note'),
+        (draft.text || draft.marks.length) ? button(w.clear, () => { state.draft = fresh(); reset(); save(); render(); note.focus({ preventScroll: true }); }) : null, button(w.close, shut, { 'data-sgn': 'close' })),
+      status, h('p', { className: 'sgn-q', textContent: w.quiet }), kept,
       h('div', { className: 'sgn-foot' }, h('div', { className: 'sgn-row' }, button(w.flow, chooseFlow)))];
   }
-  const kept = panel.scrollTop;
+  const scrolled = panel.scrollTop;
   const typing = doc.activeElement === note;
+  if (about) parts.splice(1, 0, h('p', { className: 'sgn-about', textContent: about, 'data-sgn': 'about' }));
   panel.replaceChildren(...parts.filter(Boolean));
-  panel.scrollTop = kept;
+  panel.scrollTop = scrolled;
   if (typing) note.focus({ preventScroll: true });
   if (focus !== undefined) panel.querySelector(`[data-v="${focus}"]`)?.focus({ preventScroll: true });
   position();
@@ -341,6 +350,44 @@ function position() {
   panel.style.bottom = `${low}px`;
   panel.style.maxHeight = `${innerHeight - low - 64}px`;
   tool.style.bottom = `${taken + (small ? 12 : 20)}px`;
+  if (site.obstacles && !small) keepClear(site.obstacles(), low);
+}
+/** Beside a guided tour's card, never on it or on the control it points at: the tallest free place, nearest first. */
+function keepClear(boxes, low) {
+  const tall = bar.offsetHeight;
+  const covered = bottom => boxes.some(box => box.left < 30 && box.right > 0 && box.top < innerHeight - bottom + 4 && box.bottom > innerHeight - bottom - tall - 4);
+  for (let bottom = Math.max(64, low); covered(bottom) && bottom < innerHeight - tall - 60;) bar.style.bottom = `${bottom += 12}px`;
+  for (const side of ['left', 'top', 'bottom', 'width']) panel.style[side] = side === 'bottom' ? `${low}px` : '';
+  if (panel.hidden || !boxes.length) return;
+  const card = beside?.isConnected ? beside.getBoundingClientRect() : null;
+  let best = null;
+  for (const width of [372, 320, 272]) {
+    panel.style.width = `${width}px`;
+    const wanted = Math.min(panel.scrollHeight + 2, innerHeight - 76);
+    for (const left of [40, innerWidth - width - 16, ...boxes.flatMap(box => [box.right + 12, box.left - width - 12])]) {
+      if (left < 32 || left + width > innerWidth - 8) continue;
+      const inWay = boxes.filter(box => box.left < left + width + 8 && box.right > left - 8).sort((a, b) => a.top - b.top);
+      let from = 64;
+      for (const box of [...inWay, { top: innerHeight, bottom: innerHeight }]) {
+        const room = Math.min(box.top - 12, innerHeight - 12) - from;
+        if (room > 60) {
+          const height = Math.min(room, wanted);
+          const top = card ? Math.min(Math.max(from, card.top), from + room - height) : from + room - height;
+          const away = card ? Math.abs(left + width / 2 - card.left - card.width / 2) + Math.abs(top + height / 2 - card.top - card.height / 2) : left;
+          const score = Math.min(1, height / wanted) * 10000 - away;
+          if (!best || score > best.score) best = { score, left, top, room: height, width, whole: height >= wanted };
+        }
+        from = Math.max(from, box.bottom + 12);
+      }
+    }
+    if (best?.whole) break;
+  }
+  if (!best) { panel.style.width = ''; return; }
+  panel.style.width = `${best.width}px`;
+  panel.style.left = `${best.left}px`;
+  panel.style.top = `${best.top}px`;
+  panel.style.bottom = 'auto';
+  panel.style.maxHeight = `${best.room}px`;
 }
 
 // ---------------------------------------------------------------- marks
@@ -369,7 +416,14 @@ function undo() {
 }
 /** Back to the moment a mark was made. On another page the browser goes there; the feedback is kept. */
 function goTo(mark) {
-  if (mark.path !== safePath(location.pathname)) { if (!mark.path.includes('withheld')) location.assign(mark.path); return; }
+  if (mark.path !== safePath(location.pathname)) {
+    if (mark.path.includes('withheld')) return;
+    // The page's own link keeps an app running; loading the address would start it again.
+    const link = [...doc.querySelectorAll('a[href]')].find(item => !item.hash && item.pathname.replace(/\/$/, '') === mark.path.replace(/\/$/, '') && item.origin === location.origin);
+    if (link) link.click(); else location.assign(mark.path);
+    return;
+  }
+  if (!SECTIONS.length) return void ownerOf(mark)?.scrollIntoView({ block: 'nearest' });
   const target = Math.round(mark.scroll / mark.tall * pageHeight());
   // Smoothed scrolling that is still settling would pull the page back: let it end first.
   let waits = 0;
@@ -403,8 +457,11 @@ function followPins() {
     const seen = box && near && box.width > 0 && (!owner || opacity(owner) > 0.15);
     node.hidden = !seen;
     if (!seen) continue;
-    node.style.left = `${mark.selector ? box.left : box.left + mark.dx}px`;
-    node.style.top = `${mark.selector ? box.top : box.top + mark.dy}px`;
+    const left = mark.selector ? box.left : box.left + mark.dx;
+    const top = mark.selector ? box.top : box.top + mark.dy;
+    node.hidden = cutOff(owner, left + (mark.w ? (mark.selector ? box.width : mark.w) / 2 : 0), top + (mark.w ? (mark.selector ? box.height : mark.h) / 2 : 0));
+    node.style.left = `${left}px`;
+    node.style.top = `${top}px`;
     if (mark.w) {
       node.style.width = `${mark.selector ? box.width : mark.w}px`;
       node.style.height = `${mark.selector ? box.height : mark.h}px`;
@@ -675,55 +732,40 @@ setInterval(() => {
 
 // ---------------------------------------------------------------- sending
 
-function ready(kind, whole, forForm = true) {
-  const text = whole();
-  if (kind === 'single') {
-    const why = refusal(note.value, forForm ? text : '');
-    if (why || REFUSED.test(text.replaceAll('\n', ' '))) { say(why || 'refused'); note.focus({ preventScroll: true }); return null; }
-  } else if (forForm && text.length > 1900) { say('longReport'); return null; }
-  return text;
-}
-/** Runs inside the click, or the browser refuses. Where it refuses anyway, the text is shown and selected. */
-function copy(text, after) {
-  const mine = (attempt += 1);
-  const refused = () => {
-    if (mine !== attempt) return;
-    fallback.value = text;
-    fallback.hidden = false;
-    fallback.focus({ preventScroll: true });
-    fallback.select();
-    after(false);
-  };
-  try { navigator.clipboard.writeText(text).then(() => mine === attempt && after(true), refused); } catch { refused(); }
-}
-function viaForm(text) {
-  copy(text, (ok) => {
-    formLink.hidden = false;
-    if (!ok) return say('blocked');
-    window.open(FORM_URL, '_blank', 'noopener,noreferrer');
-    say('opened');
-  });
-}
-function submit(kind, whole) {
-  const text = ready(kind, whole);
-  if (!text || busy) return;
-  if (!send) return viaForm(text);
+async function submit(kind) {
+  if (busy) return;
+  const { draft, flow } = state;
+  const about = context();
+  const typed = note.value.trim();
+  const text = kind === 'flow' ? composeReport(flow, about, FLOWS) : composeNote(about, draft.marks, typed);
+  const why = refusal(kind === 'flow' ? flow.name : typed, text) || (REFUSED.test(text.replaceAll('\n', ' ')) ? 'refused' : '');
+  if (why) { say(why); if (kind === 'note') note.focus({ preventScroll: true }); return; }
+  const flags = flow?.flags.map(flag => flag.note).join(' / ');
   const mine = (attempt += 1);
   busy = true;
+  retry = false;
+  render();
   say('saving');
-  const typed = kind === 'single' ? note.value : text;
-  send(kind === 'single' ? text : `Page: ${BASE}\nFeedback:\n${text}`, typed, retry).then(({ state: how, receipt }) => {
-    busy = false;
-    if (mine !== attempt) return;
-    if (how === 'refused') viaForm(text); else say(how, receipt);
-  }, () => {
-    busy = false;
-    if (mine !== attempt) return;
-    retry = true;
-    formLink.hidden = false;
-    render();
-    say('unconfirmed');
-  });
+  let receipt;
+  try {
+    receipt = await send({
+      kind, text, page: about.page, language: about.language, marks: draft.marks,
+      tourStep: site.tourStep?.() ?? '',
+      note: kind === 'flow' ? `${flow.name}${flags ? `: ${flags}` : ''}` : typed, section: kind === 'flow' ? '' : about.section,
+      reason: kind === 'flow' ? [...new Set(flow.flags.map(flag => WORDS.en.reasons[flag.reason]).filter(Boolean))].join(', ') : '',
+    });
+  } catch { /* nothing arrived: the feedback stays and can be sent again */ }
+  busy = false;
+  if (mine !== attempt) return render(); // changed while it was being sent: what is new stays
+  if (receipt) {
+    state = { ...state, draft: fresh(), flow: null };
+    step = -1;
+    view = 'single';
+    save();
+    drawPins();
+  } else retry = true;
+  render();
+  say(receipt ? 'sent' : 'failed', receipt);
 }
 function saveFile() {
   const file = new Blob([JSON.stringify(reportFile(state.flow, context(), FLOWS), null, 2)], { type: 'application/json' });
@@ -737,11 +779,18 @@ addEventListener('resize', position);
 panel.addEventListener('keydown', (event) => { if (event.key === 'Escape') { event.stopPropagation(); shut(); } });
 if (state.flow) { step = state.flow.steps.length - 1; visitNumber = Math.max(0, ...state.flow.steps.map(item => item.visit)) + (state.flow.steps.at(-1)?.path === safePath(location.pathname) ? 0 : 1); view = 'walk'; }
 doc.body.append(root);
+site.setup?.(root, position);
+/** For a button elsewhere on the page, such as the one on a guided tour's card. */
+export function openFeedback({ anchor } = {}) {
+  beside = anchor ?? null;
+  returnTo = doc.activeElement === doc.body ? null : doc.activeElement;
+  open();
+}
 drawPins();
 render();
 position();
 // A review page starts with the panel open, without taking the cursor. A running flow stays out of the way.
-if (!state.closed && !state.flow) {
+if (site.OPEN_AT_START && !state.closed && !state.flow) {
   brief = innerWidth < 1900 && !state.draft.text && !state.draft.marks.length;
   open(false);
   // Further down it would stand on the headlines: whoever scrolls on without using it keeps the first choices only.

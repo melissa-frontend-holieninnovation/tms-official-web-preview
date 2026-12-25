@@ -1,5 +1,7 @@
 // The words and the texts of the feedback tool. Nothing here touches the page, so all of it is tested on its own.
+/** What a person can type, and the whole text with marks or a flow's report. */
 export const NOTE_MAX = 1900;
+export const TEXT_MAX = 50000;
 export const FLAG_MAX = 1200;
 export const MARKS_MAX = 8;
 export const STEPS_MAX = 60;
@@ -14,20 +16,17 @@ export const WORDS = {
     tab: 'Feedback', tabStep: n => `Step ${n}`, title: 'Submit feedback', modes: 'What to mark',
     spot: 'Mark a spot', area: 'Drag an area', whole: 'Whole screen',
     note: 'Your feedback', placeholder: 'What should change? With several marks you can write 1, 2, 3.',
-    submit: 'Submit feedback', copy: 'Copy feedback', clear: 'Clear', close: 'Close',
+    submit: 'Submit feedback', clear: 'Clear', close: 'Close',
     privacy: "Please don't write names, phone numbers or other personal details.",
-    quiet: 'Submit copies your feedback and opens the feedback form. Paste it there.', quietDirect: 'Submit feedback sends it directly.',
-    retry: 'Retry', unconfirmed: 'Delivery unconfirmed. Retry safely here. Sending through the form may create a duplicate.',
-    received: id => `Feedback received. · ${id}`, pending: id => `Delivery pending. · ${id}`, sent: id => `Thanks, feedback sent. · ${id}`, saving: 'Sending…',
-    copied: 'Copied.', opened: 'Copied. Paste it into the feedback form that opened in a new tab.', openForm: 'Open the feedback form',
-    empty: 'Type your feedback first.', refused: 'Use a short description without email, credentials or links.', tooLong: 'Too long for the form. Shorten the text or remove a mark.',
-    longReport: 'Too long for the form. Save the report file and send that.', blocked: 'Copy was blocked. The text is selected below: press Ctrl+C or ⌘C.',
+    quiet: 'Submit feedback sends it straight to the team.',
+    retry: 'Retry', failed: 'Not sent. Your feedback is still here: check the connection and press Retry.', sent: id => `Thanks, feedback sent. · ${id}`, saving: 'Sending…',
+    empty: 'Type your feedback first.', refused: 'Use a short description without email, credentials or links.', tooLong: 'Too long. Shorten the text or remove a mark.',
     layer: 'Marking', hintSpot: 'Click what you mean. Scroll to find more.', hintSpotTouch: 'Tap what you mean. Swipe to scroll.',
     hintArea: 'Drag, or click two corners.', hintAreaTouch: 'Tap two opposite corners.', hintCorner: 'Now the opposite corner.',
     keys: 'Arrow keys go from part to part, Shift and arrow moves 10 pixels, Enter marks, Page Up and Page Down scroll, Escape goes back.',
     undo: 'Undo', done: 'Done', count: n => `${n} marked`, limit: `${MARKS_MAX} marks is the most. Remove one or submit.`,
     markedWhole: 'Marked: whole screen', goTo: n => `Go to mark ${n}`, remove: n => `Remove mark ${n}`, removed: n => `Mark ${n} removed`, added: (n, what) => `Mark ${n}: ${what}`,
-    fallback: 'Text to copy', kept: 'Kept in this browser until you clear it.', noStore: 'This browser keeps nothing. Send or copy before you close the page.',
+    kept: 'Kept in this browser until you clear it.', noStore: 'This browser keeps nothing. Send it before you close the page.',
     kinds: { heading: 'Heading', button: 'Button', link: 'Link', text: 'Text', picture: 'Picture', film: 'Film', field: 'Field', part: 'Part', spot: 'Spot', area: 'Area', screen: 'Whole screen' },
     flow: 'Test a flow', flowAbout: 'One report for a whole task. Pick a goal, walk through the page and flag what gets in the way.', free: 'Free walk', freeGoal: 'Go where you like.', back: 'Back',
     resume: n => `Continue: step ${n}`, discard: 'Discard', walk: (n, name) => `Step ${n} · ${name}`, result: 'How did this step go?', results: { works: 'Works', problem: 'Problem', 'not-tested': 'Not tested' },
@@ -41,20 +40,17 @@ export const WORDS = {
     tab: '意見回饋', tabStep: n => `第 ${n} 步`, title: '提交意見回饋', modes: '要標示的範圍',
     spot: '標出位置', area: '框選範圍', whole: '整個畫面',
     note: '你的意見', placeholder: '哪裡需要調整？有多個標記時，可以寫 1、2、3。',
-    submit: '提交意見回饋', copy: '複製意見回饋', clear: '清除', close: '關閉',
+    submit: '提交意見回饋', clear: '清除', close: '關閉',
     privacy: '請勿填寫姓名、電話或其他個人資料。',
-    quiet: '按「提交意見回饋」會複製內容並開啟意見表單，請在表單中貼上。', quietDirect: '按「提交意見回饋」即可直接送出。',
-    retry: '重試', unconfirmed: '尚未確認是否送達。請在這裡重試。改用表單送出可能會重複提交。',
-    received: id => `已收到意見回饋。 · ${id}`, pending: id => `等待送出。 · ${id}`, sent: id => `已送出，謝謝你的回饋。· ${id}`, saving: '傳送中…',
-    copied: '已複製。', opened: '已複製，請貼到新分頁開啟的意見表單。', openForm: '開啟意見表單',
-    empty: '請先輸入你的意見。', refused: '請簡短描述，不要包含電子郵件、帳號密碼或連結。', tooLong: '內容超過表單上限，請縮短文字或移除標記。',
-    longReport: '內容超過表單上限，請儲存報告檔案後再傳送。', blocked: '無法自動複製。下方文字已選取，請按 Ctrl+C 或 ⌘C。',
+    quiet: '按「提交意見回饋」即可直接送給團隊。',
+    retry: '重試', failed: '尚未送出，內容仍保留在這裡。請確認網路後按「重試」。', sent: id => `已送出，謝謝你的回饋。· ${id}`, saving: '傳送中…',
+    empty: '請先輸入你的意見。', refused: '請簡短描述，不要包含電子郵件、帳號密碼或連結。', tooLong: '內容太長，請縮短文字或移除標記。',
     layer: '標示中', hintSpot: '點選你要說明的地方，捲動可以找更多。', hintSpotTouch: '點一下你要說明的地方，滑動可以捲動。',
     hintArea: '拖曳，或點選兩個對角。', hintAreaTouch: '點選兩個對角。', hintCorner: '再點選對角。',
     keys: '方向鍵切換到下一個元件，按住 Shift 一次移動 10 像素，Enter 標示，Page Up 和 Page Down 捲動，Esc 返回。',
     undo: '復原', done: '完成', count: n => `已標示 ${n} 個`, limit: `最多 ${MARKS_MAX} 個標記。請移除一個或直接提交。`,
     markedWhole: '已標示：整個畫面', goTo: n => `前往標記 ${n}`, remove: n => `移除標記 ${n}`, removed: n => `已移除標記 ${n}`, added: (n, what) => `標記 ${n}：${what}`,
-    fallback: '要複製的內容', kept: '內容會保留在這個瀏覽器，直到你清除。', noStore: '這個瀏覽器不會保留內容，關閉頁面前請先送出或複製。',
+    kept: '內容會保留在這個瀏覽器，直到你清除。', noStore: '這個瀏覽器不會保留內容，關閉頁面前請先送出。',
     kinds: { heading: '標題', button: '按鈕', link: '連結', text: '文字', picture: '圖片', film: '影片', field: '欄位', part: '元件', spot: '位置', area: '範圍', screen: '整個畫面' },
     flow: '測試流程', flowAbout: '整項任務寫成一份報告。選擇目標，走過頁面，標出卡住你的地方。', free: '自由瀏覽', freeGoal: '想看哪裡都可以。', back: '返回',
     resume: n => `繼續：第 ${n} 步`, discard: '捨棄', walk: (n, name) => `第 ${n} 步 · ${name}`, result: '這一步順利嗎？', results: { works: '正常', problem: '有問題', 'not-tested': '未測試' },
@@ -91,7 +87,7 @@ export const safePath = (pathname) => {
   return /[%@]/.test(plain) || REFUSED.test(plain) || /\d{5,}|[0-9a-f]{8}-[0-9a-f]{4}/i.test(plain) ? '/(path withheld)/' : pathname;
 };
 
-export function refusal(typed, whole = typed, max = NOTE_MAX) {
+export function refusal(typed, whole = typed, max = TEXT_MAX) {
   if (!String(typed || '').trim()) return 'empty';
   if (REFUSED.test(typed)) return 'refused';
   return whole.length > max ? 'tooLong' : '';
@@ -106,14 +102,14 @@ export function markLine(mark, page) {
   const box = mark.kind === 'screen' ? '' : mark.w ? ` · x ${mark.x}, y ${mark.y}, ${mark.w} × ${mark.h}` : ` · x ${mark.x}, y ${mark.y}`;
   return [
     `${mark.n} ${nameOfMark(mark, WORDS.en)}`, mark.path === page ? '' : mark.path, mark.section, `${mark.at}% down the page${box}`,
-    mark.film ? `film ${mark.film}` : '', mark.selector ? clip(mark.selector, 60) : '',
+    mark.film ? `film ${mark.film}` : '', mark.part ? `part ${mark.part}` : '', mark.selector ? clip(mark.selector, 60) : '',
   ].filter(Boolean).join(' · ');
 }
 
-/** The text that is copied or sent. Field names stay English, as in the Carrier demo; the feedback is exactly as typed. */
+/** The text that is sent. Field names stay English, as in the Carrier demo; the feedback is exactly as typed. */
 export function composeNote(c, marks, text) {
   return [
-    `Page: ${c.page}`, `Section: ${c.section}`, `Language: ${c.language}`, `Theme: ${c.theme}`, `Window: ${c.width} × ${c.height}`,
+    `Page: ${c.page}`, ...(c.lines ?? []), `Section: ${c.section}`, `Language: ${c.language}`, `Theme: ${c.theme}`, `Window: ${c.width} × ${c.height}`,
     ...(marks.length ? [`Marked: ${marks.length}`, ...marks.map(mark => markLine(mark, c.page))] : ['Marked: whole screen']),
     `Demo release: ${c.release}`, `Time: ${c.time}`, 'Feedback:', text,
   ].join('\n');
@@ -155,7 +151,7 @@ export function composeReport(flow, c, flows) {
   });
   const missed = missedSteps(flow, flows);
   if (missed.length) lines.push(WORDS.en.missed(missed.join(', ')));
-  lines.push(`Language: ${c.language}`, `Theme: ${c.theme}`, `Window: ${c.width} × ${c.height}`, `Browser: ${c.system}, ${c.device}`, `Demo release: ${c.release}`, `Time: ${c.time}`);
+  lines.push(...(c.lines ?? []), `Language: ${c.language}`, `Theme: ${c.theme}`, `Window: ${c.width} × ${c.height}`, `Browser: ${c.system}, ${c.device}`, `Demo release: ${c.release}`, `Time: ${c.time}`);
   return lines.join('\n');
 }
 
