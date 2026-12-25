@@ -19,6 +19,24 @@
   }
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 })();</script>
+    <script data-base="/tms-official-web-preview/front-page/">(function (recover, base) { addEventListener('error', function (event) { if (event.target.type === 'module') recover(base); }, true); })(function recoverMissingFile(base) {
+  const mark = "senditgo:reloaded-for-missing-file";
+  try {
+    if (!sessionStorage.getItem(mark)) {
+      sessionStorage.setItem(mark, "1");
+      location.reload();
+      return;
+    }
+  } catch {
+  }
+  const root = document.getElementById("root");
+  if (!root || root.hasChildNodes()) return;
+  const home = document.createElement("a");
+  home.href = base;
+  home.textContent = "Return to the SenditGo homepage";
+  home.style.cssText = "display:inline-block;padding:24px;font:600 16px/1.5 Inter,sans-serif;text-decoration:underline";
+  root.append(home);
+}, document.currentScript.dataset.base);</script>
     <!-- Fallback title; per route, react-helmet-async (src/App.tsx RouteSeo)
          sets a unique title/description/canonical + og:title/description/url +
          twitter:title/description, baked per route by scripts/prerender.mjs.
@@ -106,8 +124,8 @@
         ]
       }
     </script>
-    <script type="module" crossorigin src="/tms-official-web-preview/front-page/assets/index-DTP5ILyi.js"></script>
-    <link rel="stylesheet" crossorigin href="/tms-official-web-preview/front-page/assets/index-pcSDW-Ua.css">
+    <script type="module" crossorigin src="/tms-official-web-preview/front-page/assets/index-DRVV8W6m.js"></script>
+    <link rel="stylesheet" crossorigin href="/tms-official-web-preview/front-page/assets/index-CoEjSPFj.css">
     <meta name="robots" content="noindex,nofollow">
   </head>
   <body>
