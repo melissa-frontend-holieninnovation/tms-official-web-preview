@@ -1,0 +1,1 @@
+import{G as t,a4 as e,k as n}from"./index-D-p4k28N.js";function a(){e("X-Token"),e("X-Refresh-Token"),n.getState().logout()}function r(){a();const o=t();window.location.pathname!==o&&(window.location.href=o)}export{a as c,r as f};
