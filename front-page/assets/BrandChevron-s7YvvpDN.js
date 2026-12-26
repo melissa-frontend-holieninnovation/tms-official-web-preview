@@ -1,0 +1,1 @@
+import{j as r}from"./index-C_-mH_re.js";import{f as e}from"./CookieConsent-C-V7n-EU.js";function t(o){return r.jsx("svg",{viewBox:"106.147 26.99 14.656 13.858","aria-hidden":"true",focusable:"false",...o,children:r.jsx("path",{fill:"currentColor",d:e})})}export{t as B};
