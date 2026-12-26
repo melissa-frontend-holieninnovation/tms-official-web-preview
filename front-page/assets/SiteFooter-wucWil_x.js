@@ -1,4 +1,4 @@
-import{j as e,w as o,g as t}from"./index-Z-GGJFGK.js";import{p as i,U as a,B as r}from"./CookieConsent-D6Ug1cNf.js";const n=t.footer`
+import{j as e,w as o,g as t}from"./index-BD-6wdiM.js";import{p as i,U as a,B as r}from"./CookieConsent-CxrqJYof.js";const n=t.footer`
   background: var(--v29-page);
   border-top: 1px solid var(--v29-line-soft);
   padding: 16px 0;
