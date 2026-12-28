@@ -5,8 +5,8 @@ export const SITE = 'website';
 export const ENDPOINT = 'https://senditgo-review-feedback.review-feedback-receiver.workers.dev/feedback';
 /** The site's base folder; this file is served from <base>feedback/. */
 export const BASE = new URL('..', import.meta.url).pathname;
-/** The review page starts with the panel open. */
-export const OPEN_AT_START = true;
+/** The page starts with only the small tab: an open panel stood on the words and buttons of the first screen (28 Dec 2026). */
+export const OPEN_AT_START = false;
 
 /** Sections of the front page. The one that most recently passed the middle of the window is where the reader is. */
 export const SECTIONS = [

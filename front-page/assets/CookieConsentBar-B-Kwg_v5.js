@@ -1,4 +1,4 @@
-import{r as c,j as t,L as l,w as d,g as o}from"./index-ClRwEZar.js";import{b as p,U as a}from"./CookieConsent-CO5IIwGv.js";import{A as v}from"./index-CqdNLDUV.js";import{g as x}from"./motion-99kuRwIJ.js";import"./forceLogout-DJ9NJsS7.js";const f=o(x.div)`
+import{r as c,j as t,L as l,w as d,g as o}from"./index-BSbH5sGp.js";import{b as p,U as a}from"./CookieConsent-zRFaOoX2.js";import{A as v}from"./index-ClFNKkEy.js";import{g as x}from"./motion-DVqZBus5.js";import"./forceLogout-35-CSprk.js";const f=o(x.div)`
   position: fixed;
   left: 0;
   right: 0;

@@ -395,7 +395,9 @@ function position() {
   }
   const small = innerWidth <= 560 || matchMedia('(pointer:coarse)').matches;
   bar.hidden = !strip.hidden || (small && (!panel.hidden || !layer.hidden));
-  bar.style.bottom = `${Math.max(64, taken + 12)}px`;
+  // Above the room of the cookie notice from the start, so that the tab stands still when the notice comes and goes.
+  const kept = parseFloat(getComputedStyle(doc.documentElement).getPropertyValue('--film-reserve')) || 0;
+  bar.style.bottom = `${Math.max(64, kept + 12, taken + 12)}px`;
   const low = small ? taken + 12 : Math.max(64, taken + 12);
   panel.style.bottom = `${low}px`;
   panel.style.maxHeight = `${innerHeight - low - 64}px`;
