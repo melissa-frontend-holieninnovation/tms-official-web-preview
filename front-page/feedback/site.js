@@ -5,6 +5,9 @@ export const SITE = 'website';
 export const ENDPOINT = 'https://senditgo-review-feedback.review-feedback-receiver.workers.dev/feedback';
 /** The site's base folder; this file is served from <base>feedback/. */
 export const BASE = new URL('..', import.meta.url).pathname;
+/** Which product a report is about, and which version of it. The number is asked once, when the page opens. */
+export const part = () => 'website';
+export const version = async () => (await (await fetch(`${BASE}preview-version.json`, { cache: 'no-store' })).json()).source.slice(0, 9);
 /** The page starts with only the small tab: an open panel stood on the words and buttons of the first screen (28 Dec 2026). */
 export const OPEN_AT_START = false;
 
