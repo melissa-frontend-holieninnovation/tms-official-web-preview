@@ -1,9 +1,9 @@
-import{j as e,w as o,g as t}from"./index-BaZRjUkY.js";import{p as i,U as a,B as r}from"./CookieConsent-J4DjrfyO.js";const n=t.footer`
+import{j as e,w as r,g as t}from"./index-ClRwEZar.js";import{U as a,B as n}from"./CookieConsent-CO5IIwGv.js";function i(o){return"/tms-official-web-preview/front-page/".replace(/\/$/,"")+o}const s=t.footer`
   background: var(--v29-page);
   border-top: 1px solid var(--v29-line-soft);
   padding: 16px 0;
   font-family: ${a};
-`,s=t.div`
+`,l=t.div`
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
@@ -15,7 +15,7 @@ import{j as e,w as o,g as t}from"./index-BaZRjUkY.js";import{p as i,U as a,B as 
     grid-template-columns: 1fr;
     gap: 12px;
   }
-`,l=t.div`
+`,p=t.div`
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -26,7 +26,7 @@ import{j as e,w as o,g as t}from"./index-BaZRjUkY.js";import{p as i,U as a,B as 
     max-width: 42ch;
     line-height: 1.6;
   }
-`,p=t.nav`
+`,d=t.nav`
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
@@ -44,11 +44,11 @@ import{j as e,w as o,g as t}from"./index-BaZRjUkY.js";import{p as i,U as a,B as 
       color: var(--v29-eyebrow-text);
     }
     &:focus-visible {
-      outline: 2px solid ${r};
+      outline: 2px solid ${n};
       outline-offset: 3px;
     }
   }
   @media (max-width: 720px) {
     justify-content: flex-start;
   }
-`,c=()=>e.jsx(n,{children:e.jsxs(s,{children:[e.jsxs(l,{children:[e.jsx("p",{children:"© 2026 SenditGo. All rights reserved."}),e.jsx("p",{children:"SenditGo is a registered business name of 2019 Group Pty Ltd in Australia."})]}),e.jsxs(p,{"aria-label":"Footer",children:[e.jsx("a",{href:i("/company"),children:"About SenditGo"}),e.jsx("a",{href:i(o),children:"Privacy Policy"}),e.jsx("a",{href:i("/contact"),children:"Contact Us"})]})]})});export{c as S};
+`,f=()=>e.jsx(s,{children:e.jsxs(l,{children:[e.jsxs(p,{children:[e.jsx("p",{children:"© 2026 SenditGo. All rights reserved."}),e.jsx("p",{children:"SenditGo is a registered business name of 2019 Group Pty Ltd in Australia."})]}),e.jsxs(d,{"aria-label":"Footer",children:[e.jsx("a",{href:i("/company"),children:"About SenditGo"}),e.jsx("a",{href:i(r),children:"Privacy Policy"}),e.jsx("a",{href:i("/contact"),children:"Contact Us"})]})]})});export{f as S,i as p};

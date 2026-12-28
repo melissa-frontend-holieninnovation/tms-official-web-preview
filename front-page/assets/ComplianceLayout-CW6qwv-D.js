@@ -1,4 +1,4 @@
-import{u as s,j as t,g as e}from"./index-BaZRjUkY.js";import{E as r,L as x,S as d,P as m,c as p,d as c,H as l,g}from"./CookieConsent-J4DjrfyO.js";import{S as h}from"./SiteFooter-CreNnsGb.js";const v=e.main`
+import{u as s,j as t,g as e}from"./index-ClRwEZar.js";import{E as r,L as x,S as d,P as m,c as p,d as c,H as l,g}from"./CookieConsent-CO5IIwGv.js";import{S as h}from"./SiteFooter-D0I6M4-o.js";const v=e.main`
   flex: 1;
   width: 100%;
   max-width: 760px;

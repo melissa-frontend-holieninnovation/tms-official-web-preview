@@ -1,0 +1,1 @@
+import{M as t,a7 as e,n}from"./index-ClRwEZar.js";function a(){e("X-Token"),e("X-Refresh-Token"),n.getState().logout()}function r(){a();const o=t();window.location.pathname!==o&&(window.location.href=o)}export{a as c,r as f};
