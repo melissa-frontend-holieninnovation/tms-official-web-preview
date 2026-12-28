@@ -3,7 +3,6 @@
 import * as site from './site.js';
 import { createSender } from './send.js';
 import { STYLE } from './style.js';
-import { NOTICE, detect, readFacts } from './facts.js';
 import {
   FLAG_MAX, MARKS_MAX, NOTE_MAX, REASONS, REFUSED, RESULTS, WORDS, composeNote, composeReport, localeOf, missedSteps, nameOfMark, nextNumber, refusal, reportFile, safeName, safePath, visit,
 } from './core.js';
@@ -36,26 +35,18 @@ const theme = () => (doc.documentElement.dataset.theme === 'dark' ? 'dark' : 'li
 const fresh = () => ({ text: '', marks: [], between: false, reason: '' });
 let state = { draft: fresh(), flow: null };
 let stores = true;
-/** Closed by the reader: for this visit of the page only. Nothing about it is written down. */
-let shutHere = false;
 try {
   const kept = JSON.parse(localStorage.getItem(KEY) || 'null');
   if (kept?.draft) {
     // Kept before a page had one path only: a saved flow goes on at the same step.
     for (const item of [...kept.draft.marks, ...(kept.flow?.steps ?? []), ...(kept.flow?.flags ?? []).flatMap(flag => flag.marks)]) if (item.path) item.path = safePath(item.path);
-    state = { draft: kept.draft, flow: kept.flow ?? null };
+    state = kept;
   }
 } catch { stores = false; }
 const empty = () => !state.draft.text.trim() && !state.draft.marks.length;
 const save = () => {
-  // Nothing stays in this browser but a feedback that is not sent yet.
-  try {
-    if (state.flow || state.draft.text || state.draft.marks.length) localStorage.setItem(KEY, JSON.stringify(state)); else localStorage.removeItem(KEY);
-    stores = true;
-  } catch { stores = false; }
+  try { localStorage.setItem(KEY, JSON.stringify(state)); stores = true; } catch { stores = false; }
 };
-
-if (empty() && !state.flow) save(); // an earlier version left an empty note behind
 
 // ---------------------------------------------------------------- where the reader is
 
@@ -80,16 +71,20 @@ function place() {
   if (scrollY >= pageHeight() - 4) screen = SECTIONS.at(-1)[1];
   return { path, screen };
 }
-/** The version of the page, asked for at the start so that it is known without a connection too. */
-let version = '';
-Promise.resolve(site.version?.()).then((found) => { version = found || ''; }).catch(() => {});
-const bundleName = () => [...doc.querySelectorAll('script[src],link[rel=modulepreload]')].map(node => /assets\/(index-[\w-]+)\.js/.exec(node.src || node.href)?.[1]).find(Boolean) ?? '';
-const factsNow = () => readFacts(window, { part: site.part?.() ?? site.SITE, version: version || bundleName(), language: locale(), theme: theme(), path: site.address?.() });
+const browserName = () => {
+  const ua = navigator.userAgent;
+  for (const [name, pattern] of [['Edge', /Edg\/(\d+)/], ['Firefox', /(?:Firefox|FxiOS)\/(\d+)/], ['Chrome', /(?:Chrome|CriOS)\/(\d+)/], ['Safari', /Version\/(\d+).*Safari/]]) {
+    const found = pattern.exec(ua);
+    if (found) return `${name} ${found[1]}`;
+  }
+  return 'unknown browser';
+};
 const context = () => {
   const { path, screen } = place();
+  const bundle = [...doc.querySelectorAll('script[src]')].map(script => /assets\/(index-[\w-]+)\.js/.exec(script.src)?.[1]).find(Boolean);
   return {
-    page: path, section: screen, lines: site.lines?.() ?? [], language: locale(), theme: theme(), width: innerWidth, height: innerHeight, release: bundleName() || version || 'unknown', time: `${new Date().toISOString().slice(0, 16)}Z`,
-    ...(({ browser, browserVersion, device }) => ({ system: `${browser} ${browserVersion}`, device }))(detect({ ua: navigator.userAgent, touch: navigator.maxTouchPoints, short: Math.min(screen_.width, screen_.height) })),
+    page: path, section: screen, lines: site.lines?.() ?? [], language: locale(), theme: theme(), width: innerWidth, height: innerHeight, release: bundle ?? 'unknown', time: `${new Date().toISOString().slice(0, 16)}Z`,
+    system: browserName(), device: !matchMedia('(pointer:coarse)').matches ? 'desktop' : Math.min(screen_.width, screen_.height) < 600 ? 'phone' : 'tablet',
   };
 };
 const screen_ = window.screen;
@@ -209,21 +204,12 @@ let visitNumber = 0;
 let added = 0; // the flag that was just put in the report
 let brief = false; // at the start on a window without room beside the text: only the first choices
 let sure = false;
-let sureUnsent = null; // the reports the person saw when pressing Delete the first time
 let retry = false;
 let busy = false;
 let attempt = 0;
 let beside = null; // the tour card whose Feedback button opened the panel
 let returnTo = null;
-const outbox = createSender(window, {
-  key: `sgn-unsent-1:${BASE}`,
-  changed: (sent) => {
-    const words = state.draft.text || state.draft.marks.length ? null : outbox.takeBack();
-    if (words) { state.draft.text = words.note; state.draft.marks = words.marks; save(); drawPins(); }
-    render();
-    if (words) say('notTaken'); else if (sent.length) say('lateSent', sent.join(', '));
-  },
-});
+const send = createSender(window);
 
 function say(key, ...args) {
   const word = key ? W()[key] : '';
@@ -241,7 +227,8 @@ function reset() {
 
 function open(focus = true) {
   panel.hidden = false;
-  shutHere = false;
+  state.closed = false;
+  save();
   if (focus) brief = false;
   tab.setAttribute('aria-expanded', 'true');
   view = state.flow ? (view === 'report' ? 'report' : 'walk') : view === 'choose' ? 'choose' : 'single';
@@ -253,7 +240,8 @@ function open(focus = true) {
 }
 /** The reader closed it, so it stays closed on the next page and the next visit. */
 function shut() {
-  shutHere = true;
+  state.closed = true;
+  save();
   close();
 }
 function close(focus = true) {
@@ -298,7 +286,7 @@ function chooseFlow() {
 function drawStrip() {
   const w = W();
   const { flow } = state;
-  const away = !flow || step < 0 || !panel.hidden || !layer.hidden || shutHere;
+  const away = !flow || step < 0 || !panel.hidden || !layer.hidden || state.closed;
   strip.hidden = away;
   if (away) return;
   const at = flow.steps[step];
@@ -315,8 +303,6 @@ function drawStrip() {
   if (had) strip.querySelector(`[data-sgn=${had}]`)?.focus({ preventScroll: true });
   followPins();
 }
-/** What goes along by itself, said before it is sent. */
-const addedLine = () => h('p', { className: 'sgn-q', textContent: NOTICE[locale()], 'data-sgn': 'added' });
 /** Draws the panel for what is going on now. `focus` is the value of the choice that was just pressed. */
 function render(focus) {
   const w = W();
@@ -337,13 +323,8 @@ function render(focus) {
     marksList(),
     h('label', { htmlFor: 'sgn-note', textContent: w.note }), note,
     h('p', { className: 'sgn-q', textContent: w.privacy }),
-    addedLine(),
   ];
   const kept = h('p', { className: 'sgn-q', textContent: stores ? w.kept : w.noStore });
-  const unsent = outbox.waiting();
-  /** What is written down here and not sent yet. */
-  const waitingLine = unsent ? h('div', { className: 'sgn-foot', 'data-sgn': 'waiting' }, h('p', { className: 'sgn-q', textContent: w.unsent(unsent) }), h('div', { className: 'sgn-row' },
-    button(w.sendNow, async () => { say('saving'); if (!(await outbox.flush(true)).length) say('stillWaiting'); }), button(sureUnsent ? w.sure : w.dropUnsent, () => { if (sureUnsent) outbox.drop(sureUnsent); sureUnsent = sureUnsent ? null : outbox.ids(); render(); }))) : null;
   const deliver = kind => button(retry ? w.retry : w.submit, () => submit(kind), { className: 'sgn-btn sgn-btn--solid', disabled: busy, 'data-sgn': 'submit' });
   let parts;
   if (brief && view === 'single') {
@@ -383,15 +364,14 @@ function render(focus) {
         ...flow.flags.filter(flag => shownAt(flag) === item.id).map(flagRow),
       ])),
       missed.length ? h('p', { className: 'sgn-q', textContent: w.missed(missed.join(', ')) }) : null,
-      addedLine(),
       h('div', { className: 'sgn-act' }, deliver('flow'), button(w.file, saveFile)),
-      status, waitingLine,
+      status,
       h('div', { className: 'sgn-foot' }, h('div', { className: 'sgn-row' }, button(w.keep, () => close()), button(sure ? w.sure : w.drop, dropFlow))), kept];
   } else {
     parts = [title(w.title), ...writing(),
       h('div', { className: 'sgn-act' }, deliver('note'),
         (draft.text || draft.marks.length) ? button(w.clear, () => { state.draft = fresh(); reset(); save(); render(); note.focus({ preventScroll: true }); }) : null, button(w.close, shut, { 'data-sgn': 'close' })),
-      status, waitingLine, h('p', { className: 'sgn-q', textContent: w.quiet }), kept,
+      status, h('p', { className: 'sgn-q', textContent: w.quiet }), kept,
       h('div', { className: 'sgn-foot' }, h('div', { className: 'sgn-row' }, button(w.flow, chooseFlow)))];
   }
   const scrolled = panel.scrollTop;
@@ -769,7 +749,7 @@ function start(item) {
   visitNumber = 0;
   step = -1;
   added = 0;
-  shutHere = false;
+  state.closed = false;
   view = 'walk';
   record();
   reset();
@@ -900,29 +880,26 @@ async function submit(kind) {
   retry = false;
   render();
   say('saving');
-  let answer;
+  let receipt;
   try {
-    // The words are fixed above, at the press: what is typed while the browser answers is not sent with them.
-    const facts = await factsNow().catch(() => null);
-    answer = await outbox.send({
-      kind, text, facts, page: about.page, language: about.language, marks: draft.marks,
+    receipt = await send({
+      kind, text, page: about.page, language: about.language, marks: draft.marks,
       tourStep: site.tourStep?.() ?? '',
       note: kind === 'flow' ? `${flow.name}${flags ? `: ${flags}` : ''}` : typed, section: kind === 'flow' ? '' : about.section,
       reason: kind === 'flow' ? [...new Set(flow.flags.map(flag => WORDS.en.reasons[flag.reason]).filter(Boolean))].join(', ') : '',
     });
   } catch { /* nothing arrived: the feedback stays and can be sent again */ }
   busy = false;
-  const away = answer?.state === 'sent' || answer?.state === 'saved';
   if (mine !== attempt) return render(); // changed while it was being sent: what is new stays
-  if (away) {
-    state = { draft: fresh(), flow: null };
+  if (receipt) {
+    state = { ...state, draft: fresh(), flow: null };
     step = -1;
     view = 'single';
     save();
     drawPins();
   } else retry = true;
   render();
-  say({ sent: 'sent', saved: 'saved', refused: 'notTaken' }[answer?.state] ?? 'failed', answer?.receipt);
+  say(receipt ? 'sent' : 'failed', receipt);
 }
 function saveFile() {
   const file = new Blob([JSON.stringify(reportFile(state.flow, context(), FLOWS), null, 2)], { type: 'application/json' });
@@ -947,7 +924,7 @@ drawPins();
 render();
 position();
 // A review page starts with the panel open, without taking the cursor. A running flow stays out of the way.
-if (site.OPEN_AT_START && !shutHere && !state.flow) {
+if (site.OPEN_AT_START && !state.closed && !state.flow) {
   brief = innerWidth < 1900 && !state.draft.text && !state.draft.marks.length;
   open(false);
   // Further down it would stand on the headlines: whoever scrolls on without using it keeps the first choices only.

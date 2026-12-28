@@ -339,8 +339,8 @@ main.error-page {
         ]
       }
     </script>
-    <script type="module" crossorigin="" src="/tms-official-web-preview/front-page/assets/index-BRwEycy1.js"></script>
-    <link rel="stylesheet" crossorigin="" href="/tms-official-web-preview/front-page/assets/index-tkYkb3hX.css">
+    <script type="module" crossorigin="" src="/tms-official-web-preview/front-page/assets/index-BYL4auJ-.js"></script>
+    <link rel="stylesheet" crossorigin="" href="/tms-official-web-preview/front-page/assets/index-D7EF6Gal.css">
     <meta name="robots" content="noindex,nofollow">
   <style data-prerender-css="">:root { --app-background: #FFFFFF; --app-text: #0F172A; }
 :root[data-theme="dark"] { --app-background: #0A0F1F; --app-text: #F1F5F9; }
@@ -448,6 +448,7 @@ body { margin: 0px; background: var(--v29-page); color: var(--v29-text); font-fa
     if (!inline(video)) return;
     const url = getUrl(base, sources);
     if (url && video.getAttribute("src") !== url) video.src = url;
+    video.loop = false;
     video.preload = "auto";
     window.senditgoOpeningFilm = video;
     if (video.isConnected && video.getBoundingClientRect().bottom > 0) {
