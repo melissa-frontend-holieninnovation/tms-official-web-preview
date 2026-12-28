@@ -1,4 +1,4 @@
-import{j as e,w as r,g as t}from"./index-B9oa_J0s.js";import{U as a,B as n}from"./CookieConsent-PfOaCrDN.js";function i(o){return"/tms-official-web-preview/front-page/".replace(/\/$/,"")+o}const s=t.footer`
+import{j as e,w as r,g as t}from"./index-DCpL44P4.js";import{U as a,B as n}from"./CookieConsent-BLFo2HtN.js";function i(o){return"/tms-official-web-preview/front-page/".replace(/\/$/,"")+o}const s=t.footer`
   background: var(--v29-page);
   border-top: 1px solid var(--v29-line-soft);
   padding: 16px 0;

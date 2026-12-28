@@ -1,0 +1,1 @@
+import{U as t,aa as e,v as n}from"./index-DCpL44P4.js";function a(){e("X-Token"),e("X-Refresh-Token"),n.getState().logout()}function r(){a();const o=t();window.location.pathname!==o&&(window.location.href=o)}export{a as c,r as f};
