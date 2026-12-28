@@ -7,8 +7,8 @@ export const STYLE = `
 .sgn-bar{position:fixed;left:0;bottom:64px;padding:3px 1px;writing-mode:vertical-rl;transform:rotate(180deg);border:1px solid var(--bd);border-right:0;border-radius:8px 0 0 8px;background:var(--bg);box-shadow:0 4px 12px rgba(3,8,16,.35)}
 .sgn-root:lang(zh) .sgn-bar{transform:none;text-orientation:upright;border:1px solid var(--bd);border-left:0;border-radius:0 8px 8px 0}
 .sgn-bar .sgn-btn{padding:10px 0;width:24px;min-height:24px;line-height:22px;font-size:13px;letter-spacing:.02em}
-/* On a phone the tab fits into the page's margin of 20px: it never stands on words or buttons. */
-@media (max-width:560px),(pointer:coarse){.sgn-bar{padding:0}.sgn-bar .sgn-btn{width:17px;min-width:17px;line-height:16px;font-size:11px;padding:12px 0;border-width:0}}
+/* On a phone the tab fits into the smallest margin of the page, 14px: it never stands on words or buttons. */
+@media (max-width:560px),(pointer:coarse){.sgn-bar{padding:0;display:flex}.sgn-bar .sgn-btn{width:12px;min-width:12px;min-height:88px;line-height:12px;font-size:10px;padding:10px 0;border-width:0}}
 .sgn-btn{min-height:28px;min-width:24px;margin:0;padding:3px 10px;border:1px solid transparent;border-radius:6px;font:inherit;font-weight:600;color:var(--tx);background:transparent;cursor:pointer;white-space:nowrap}
 .sgn-btn:hover{border-color:var(--bd)}.sgn-btn:disabled{opacity:.5;cursor:default}
 .sgn-btn[aria-pressed=true],.sgn-btn[aria-expanded=true]{border-color:var(--a);box-shadow:inset 0 0 0 1px var(--a)}
@@ -52,7 +52,7 @@ export const STYLE = `
 .sgn-box .sgn-num{position:absolute;left:-2px;top:-2px;transform:translate(-40%,-40%);box-shadow:0 0 0 1.5px #fff}.sgn-box--spot .sgn-num{left:50%;top:50%;transform:translate(-50%,-50%)}
 .sgn-live{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media (pointer:coarse),(max-width:560px){
-  .sgn-panel{left:12px;right:12px;bottom:12px;width:auto;max-width:none}.sgn-btn{min-height:44px}.sgn-row{gap:4px}.sgn-row .sgn-btn,.sgn-act .sgn-btn{padding:3px 8px;font-size:13px}.sgn-bar .sgn-btn{min-height:44px;width:28px}.sgn-list li{min-height:46px}.sgn-x{width:44px}.sgn-list select{height:44px}
+  .sgn-panel{left:12px;right:12px;bottom:12px;width:auto;max-width:none}.sgn-btn{min-height:44px}.sgn-row{gap:4px}.sgn-row .sgn-btn,.sgn-act .sgn-btn{padding:3px 8px;font-size:13px}.sgn-list li{min-height:46px}.sgn-x{width:44px}.sgn-list select{height:44px}
   .sgn-walk,.sgn-walk[data-side=right]{left:12px;right:12px;width:auto;max-width:none;padding:2px 12px 10px}.sgn-walk .sgn-act{margin-top:4px}.sgn-walk .sgn-q{margin-top:-6px}.sgn-walk .sgn-goalline{margin:-6px 0 6px}
   .sgn-root textarea{font-size:16px}.sgn-tool{left:12px;right:12px;bottom:12px;transform:none;flex-wrap:wrap}.sgn-hint{order:1;flex:1 0 100%}.sgn-tool b{margin-right:auto}
 }
