@@ -184,7 +184,8 @@ const bar = h('div', { className: 'sgn-bar', 'data-undim': '' });
 /** One press starts marking. What is kept, or a running flow, opens the panel instead. */
 const press = () => {
   if (!panel.hidden) state.flow ? close() : shut();
-  else if (state.flow || state.draft.text || state.draft.marks.length) open();
+  // A product with guides shows its panel first, so that they are found. The others start marking at once.
+  else if (GUIDES.length || state.flow || state.draft.text || state.draft.marks.length) open();
   else mark('spot');
 };
 const tab = button('', press, { 'aria-expanded': 'false', 'aria-controls': 'sgn-panel' });
@@ -395,7 +396,7 @@ function render(focus) {
   } else if (view === 'choose') {
     const now = locale() === 'zh-TW' ? 1 : 0;
     parts = [title(GUIDES.length ? w.guides : w.flow),
-      ...(GUIDES.length ? [h('p', { className: 'sgn-lab', textContent: w.guide }), h('p', { className: 'sgn-q', textContent: w.guideAbout }),
+      ...(GUIDES.length ? [h('p', { className: 'sgn-lab', textContent: w.guide }), h('p', { className: 'sgn-q', style: 'margin:0 0 10px', textContent: w.guideAbout }),
         ...GUIDES.map(item => button('', () => showGuide(item), { className: 'sgn-btn sgn-guide', 'data-sgn': 'guide' })), h('p', { className: 'sgn-lab', textContent: w.flow })] : []),
       h('p', { className: 'sgn-q', style: 'margin:0 0 10px', textContent: w.flowAbout }),
       ...FLOWS.map(item => button('', () => start(item), { className: 'sgn-btn sgn-goal' })), button('', () => start(null), { className: 'sgn-btn sgn-goal' }),
